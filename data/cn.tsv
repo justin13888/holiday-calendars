@@ -1,0 +1,31 @@
+# China: the days off and make-up working days (调休上班) of each year's State Council notice, as holiday-cn
+# records them (2027 checked day for day against 国办发明电〔2026〕10号). Simplified Chinese only. A day off spans
+# the whole break, weekends included; a year is added once its notice is out (each November).
+# region	CN
+# calendar	zh-Hans	zh-Hans-CN	中国法定节假日
+id	start	days	kind	zh-Hans
+2026-new-year	2026-01-01	3	holiday	元旦假期
+2026-new-year-workday-0104	2026-01-04	1	workday	上班(补元旦假期)
+2026-spring-festival-workday-0214	2026-02-14	1	workday	上班(补春节假期)
+2026-spring-festival	2026-02-15	9	holiday	春节假期
+2026-spring-festival-workday-0228	2026-02-28	1	workday	上班(补春节假期)
+2026-qingming	2026-04-04	3	holiday	清明节假期
+2026-labour-day	2026-05-01	5	holiday	劳动节假期
+2026-labour-day-workday-0509	2026-05-09	1	workday	上班(补劳动节假期)
+2026-dragon-boat	2026-06-19	3	holiday	端午节假期
+2026-national-day-workday-0920	2026-09-20	1	workday	上班(补国庆节假期)
+2026-mid-autumn	2026-09-25	3	holiday	中秋节假期
+2026-national-day	2026-10-01	7	holiday	国庆节假期
+2026-national-day-workday-1010	2026-10-10	1	workday	上班(补国庆节假期)
+2027-new-year	2027-01-01	3	holiday	元旦假期
+2027-spring-festival-workday-0131	2027-01-31	1	workday	上班(补春节假期)
+2027-spring-festival	2027-02-05	9	holiday	春节假期
+2027-spring-festival-workday-0214	2027-02-14	1	workday	上班(补春节假期)
+2027-qingming	2027-04-03	3	holiday	清明节假期
+2027-labour-day	2027-05-01	5	holiday	劳动节假期
+2027-labour-day-workday-0508	2027-05-08	1	workday	上班(补劳动节假期)
+2027-dragon-boat	2027-06-09	1	holiday	端午节假期
+2027-mid-autumn	2027-09-15	1	holiday	中秋节假期
+2027-national-day-workday-0926	2027-09-26	1	workday	上班(补国庆节假期)
+2027-national-day	2027-10-01	7	holiday	国庆节假期
+2027-national-day-workday-1009	2027-10-09	1	workday	上班(补国庆节假期)
