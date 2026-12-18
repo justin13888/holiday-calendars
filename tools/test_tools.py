@@ -107,5 +107,36 @@ class Update(unittest.TestCase):
         self.assertEqual(out["commits"], [])
 
 
+import us  # noqa: E402
+
+
+def opm(events):
+    body = "".join(f"BEGIN:VEVENT\r\nDTSTART;VALUE=DATE:{d}\r\nSUMMARY:{n}\r\nEND:VEVENT\r\n" for d, n in events)
+    return f"BEGIN:VCALENDAR\r\n{body}END:VCALENDAR\r\n".encode()
+
+
+class UnitedStates(unittest.TestCase):
+    def test_reproduces_data(self):
+        """OPM's dates (the observed day only) give back data/us.tsv, observed rows and all."""
+        header, rows = data_rows("us", {2026, 2027, 2028})
+        listed = [(t[1].replace("-", ""), t[4].replace(" (observed)", "").replace(",", "\\,"))
+                  for t in rows if t[3] == "observed" or not any(o[0] == t[0] + "-observed" for o in rows)]
+        listed.append(("20290120", "Inauguration Day"))
+        got = us.load({2026, 2027, 2028}, fake({us.FEED: opm(listed)}))
+        self.assertEqual(sorted(update.as_tuple(header, r) for y in got.values() for r in y), rows)
+
+    def test_breaks_the_rule(self):
+        with self.assertRaises(NeedsHuman):  # Labor Day 2028 is 09-04
+            us.load({2028}, fake({us.FEED: opm([("20280905", "Labor Day")])}))
+
+    def test_unknown_holiday(self):
+        with self.assertRaises(NeedsHuman):
+            us.load({2028}, fake({us.FEED: opm([("20280301", "Some New Day")])}))
+
+    def test_year_incomplete(self):
+        with self.assertRaises(NeedsHuman):
+            us.load({2028}, fake({us.FEED: opm([("20280117", "Birthday of Martin Luther King\\, Jr.")])}))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
