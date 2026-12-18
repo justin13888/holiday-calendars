@@ -138,5 +138,31 @@ class UnitedStates(unittest.TestCase):
             us.load({2028}, fake({us.FEED: opm([("20280117", "Birthday of Martin Luther King\\, Jr.")])}))
 
 
+import ca  # noqa: E402
+
+
+def code(en=ca.EXPECTED["en"], fr=ca.EXPECTED["fr"]):
+    """The Code's XML, as much of it as the importer reads."""
+    return fake({ca.XML["en"]: f"<Text>{ca.TERM['en']} {en.replace(chr(39), chr(0x2019))}</Text>".encode(),
+                 ca.XML["fr"]: f"<Text>{ca.TERM['fr']} {fr.replace('1er', '1<Sup>er</Sup>')}</Text>".encode()})
+
+
+class Canada(unittest.TestCase):
+    def test_reproduces_data(self):
+        header, rows = data_rows("ca", {2026, 2027, 2028})
+        got = ca.load({2026, 2027, 2028}, code())
+        self.assertEqual(sorted(update.as_tuple(header, r) for y in got.values() for r in y), rows)
+
+    def test_christmas_on_sunday(self):
+        """2022: Boxing Day is Monday, so Christmas is observed Tuesday."""
+        observed = {r["id"]: r["start"] for r in ca.year(2022) if r["kind"] == "observed"}
+        self.assertEqual(observed["2022-christmas-observed"], D(2022, 12, 27))
+        self.assertEqual(ca.year(2022)[2]["start"], D(2022, 5, 23))  # Victoria Day, the Monday before 25 May
+
+    def test_list_changed(self):
+        with self.assertRaises(NeedsHuman):
+            ca.load({2029}, code(en=ca.EXPECTED["en"].replace("Boxing Day", "Boxing Day, Easter Monday")))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
