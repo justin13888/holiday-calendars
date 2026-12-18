@@ -1,0 +1,8 @@
+#!/bin/sh
+# Install: git config core.hooksPath tools/hooks (CONTRIBUTING.md). The same checks CI runs on the tree:
+# calendars/ rebuilt byte for byte from data/, then tools/check.py. It reads the working tree, so commit whole
+# files (no partly staged ones); CI checks what was committed.
+set -e
+root=$(git rev-parse --show-toplevel)
+python3 -I -B "$root/tools/build.py" --check
+python3 -I -B "$root/tools/check.py"
