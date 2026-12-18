@@ -1,0 +1,41 @@
+# Hong Kong: the general holidays the government gazettes a year ahead, from its 1823 iCalendar feeds (en.ics,
+# tc.ics), word for word except a typographic apostrophe made plain. Traditional Chinese only, never Simplified.
+# A year is added once it's gazetted (2028: expected mid-2027).
+# region	HK
+# calendar	en	en-HK	Hong Kong general holidays
+# calendar	zh-Hant	zh-Hant-HK	香港公眾假期
+id	start	days	kind	en	zh-Hant
+2026-first-day-of-january	2026-01-01	1	holiday	The first day of January	一月一日
+2026-lunar-new-years-day	2026-02-17	1	holiday	Lunar New Year's Day	農曆年初一
+2026-second-day-of-lunar-new-year	2026-02-18	1	holiday	The second day of Lunar New Year	農曆年初二
+2026-third-day-of-lunar-new-year	2026-02-19	1	holiday	The third day of Lunar New Year	農曆年初三
+2026-good-friday	2026-04-03	1	holiday	Good Friday	耶穌受難節
+2026-day-following-good-friday	2026-04-04	1	holiday	The day following Good Friday	耶穌受難節翌日
+2026-day-following-ching-ming-festival	2026-04-06	1	holiday	The day following Ching Ming Festival	清明節翌日
+2026-day-following-easter-monday	2026-04-07	1	holiday	The day following Easter Monday	復活節星期一翌日
+2026-labour-day	2026-05-01	1	holiday	Labour Day	勞動節
+2026-day-following-the-birthday-of-the-buddha	2026-05-25	1	holiday	The day following the Birthday of the Buddha	佛誕翌日
+2026-tuen-ng-festival	2026-06-19	1	holiday	Tuen Ng Festival	端午節
+2026-hong-kong-special-administrative-region-establishment-day	2026-07-01	1	holiday	Hong Kong Special Administrative Region Establishment Day	香港特別行政區成立紀念日
+2026-day-following-the-chinese-mid-autumn-festival	2026-09-26	1	holiday	The day following the Chinese Mid-Autumn Festival	中秋節翌日
+2026-national-day	2026-10-01	1	holiday	National Day	國慶日
+2026-day-following-chung-yeung-festival	2026-10-19	1	holiday	The day following Chung Yeung Festival	重陽節翌日
+2026-christmas-day	2026-12-25	1	holiday	Christmas Day	聖誕節
+2026-first-weekday-after-christmas-day	2026-12-26	1	holiday	The first weekday after Christmas Day	聖誕節後第一個周日
+2027-first-day-of-january	2027-01-01	1	holiday	The first day of January	一月一日
+2027-lunar-new-years-day	2027-02-06	1	holiday	Lunar New Year's Day	農曆年初一
+2027-third-day-of-lunar-new-year	2027-02-08	1	holiday	The third day of Lunar New Year	農曆年初三
+2027-fourth-day-of-lunar-new-year	2027-02-09	1	holiday	The fourth day of Lunar New Year	農曆年初四
+2027-good-friday	2027-03-26	1	holiday	Good Friday	耶穌受難節
+2027-day-following-good-friday	2027-03-27	1	holiday	The day following Good Friday	耶穌受難節翌日
+2027-easter-monday	2027-03-29	1	holiday	Easter Monday	復活節星期一
+2027-ching-ming-festival	2027-04-05	1	holiday	Ching Ming Festival	清明節
+2027-labour-day	2027-05-01	1	holiday	Labour Day	勞動節
+2027-birthday-of-the-buddha	2027-05-13	1	holiday	The Birthday of the Buddha	佛誕
+2027-tuen-ng-festival	2027-06-09	1	holiday	Tuen Ng Festival	端午節
+2027-hong-kong-special-administrative-region-establishment-day	2027-07-01	1	holiday	Hong Kong Special Administrative Region Establishment Day	香港特別行政區成立紀念日
+2027-day-following-the-chinese-mid-autumn-festival	2027-09-16	1	holiday	The day following the Chinese Mid-Autumn Festival	中秋節翌日
+2027-national-day	2027-10-01	1	holiday	National Day	國慶日
+2027-chung-yeung-festival	2027-10-08	1	holiday	Chung Yeung Festival	重陽節
+2027-christmas-day	2027-12-25	1	holiday	Christmas Day	聖誕節
+2027-first-weekday-after-christmas-day	2027-12-27	1	holiday	The first weekday after Christmas Day	聖誕節後第一個周日
