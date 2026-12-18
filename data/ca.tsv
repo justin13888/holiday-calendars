@@ -1,0 +1,46 @@
+# Canada: the Canada Labour Code's ten general holidays (federally regulated workplaces), not the twelve of the
+# federal public service (no Easter Monday, no Civic Holiday). Names: canada.ca's English and French pages.
+# When New Year's Day, Canada Day, the National Day for Truth and Reconciliation, Remembrance Day, Christmas Day or
+# Boxing Day falls on a weekend, the Code gives the scheduled work day before or after; "observed" rows put it on
+# the next weekday, as canada-holidays.ca and python-holidays do.
+# region	CA
+# calendar	en	en-CA	Canada federal holidays
+# calendar	fr	fr-CA	Jours fériés fédéraux du Canada
+id	start	days	kind	en	fr
+2026-new-year	2026-01-01	1	holiday	New Year's Day	Jour de l'An
+2026-good-friday	2026-04-03	1	holiday	Good Friday	Vendredi saint
+2026-victoria-day	2026-05-18	1	holiday	Victoria Day	Fête de Victoria
+2026-canada-day	2026-07-01	1	holiday	Canada Day	Fête du Canada
+2026-labour-day	2026-09-07	1	holiday	Labour Day	Fête du Travail
+2026-truth-reconciliation	2026-09-30	1	holiday	National Day for Truth and Reconciliation	Journée nationale de la vérité et de la réconciliation
+2026-thanksgiving	2026-10-12	1	holiday	Thanksgiving Day	Jour de l'Action de grâces
+2026-remembrance-day	2026-11-11	1	holiday	Remembrance Day	Jour du Souvenir
+2026-christmas	2026-12-25	1	holiday	Christmas Day	Jour de Noël
+2026-boxing-day	2026-12-26	1	holiday	Boxing Day	Lendemain de Noël
+2026-boxing-day-observed	2026-12-28	1	observed	Boxing Day (observed)	Lendemain de Noël (jour observé)
+2027-new-year	2027-01-01	1	holiday	New Year's Day	Jour de l'An
+2027-good-friday	2027-03-26	1	holiday	Good Friday	Vendredi saint
+2027-victoria-day	2027-05-24	1	holiday	Victoria Day	Fête de Victoria
+2027-canada-day	2027-07-01	1	holiday	Canada Day	Fête du Canada
+2027-labour-day	2027-09-06	1	holiday	Labour Day	Fête du Travail
+2027-truth-reconciliation	2027-09-30	1	holiday	National Day for Truth and Reconciliation	Journée nationale de la vérité et de la réconciliation
+2027-thanksgiving	2027-10-11	1	holiday	Thanksgiving Day	Jour de l'Action de grâces
+2027-remembrance-day	2027-11-11	1	holiday	Remembrance Day	Jour du Souvenir
+2027-christmas	2027-12-25	1	holiday	Christmas Day	Jour de Noël
+2027-boxing-day	2027-12-26	1	holiday	Boxing Day	Lendemain de Noël
+2027-christmas-observed	2027-12-27	1	observed	Christmas Day (observed)	Jour de Noël (jour observé)
+2027-boxing-day-observed	2027-12-28	1	observed	Boxing Day (observed)	Lendemain de Noël (jour observé)
+2028-new-year	2028-01-01	1	holiday	New Year's Day	Jour de l'An
+2028-new-year-observed	2028-01-03	1	observed	New Year's Day (observed)	Jour de l'An (jour observé)
+2028-good-friday	2028-04-14	1	holiday	Good Friday	Vendredi saint
+2028-victoria-day	2028-05-22	1	holiday	Victoria Day	Fête de Victoria
+2028-canada-day	2028-07-01	1	holiday	Canada Day	Fête du Canada
+2028-canada-day-observed	2028-07-03	1	observed	Canada Day (observed)	Fête du Canada (jour observé)
+2028-labour-day	2028-09-04	1	holiday	Labour Day	Fête du Travail
+2028-truth-reconciliation	2028-09-30	1	holiday	National Day for Truth and Reconciliation	Journée nationale de la vérité et de la réconciliation
+2028-truth-reconciliation-observed	2028-10-02	1	observed	National Day for Truth and Reconciliation (observed)	Journée nationale de la vérité et de la réconciliation (jour observé)
+2028-thanksgiving	2028-10-09	1	holiday	Thanksgiving Day	Jour de l'Action de grâces
+2028-remembrance-day	2028-11-11	1	holiday	Remembrance Day	Jour du Souvenir
+2028-remembrance-day-observed	2028-11-13	1	observed	Remembrance Day (observed)	Jour du Souvenir (jour observé)
+2028-christmas	2028-12-25	1	holiday	Christmas Day	Jour de Noël
+2028-boxing-day	2028-12-26	1	holiday	Boxing Day	Lendemain de Noël
