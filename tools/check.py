@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Check data/ and calendars/. Standard library only; the pre-commit hook and CI run it, and so can you:
 
-  python3 -I tools/check.py [--base REV]   (REV defaults to HEAD, the commit the removed-UID check compares with; '' for none)
+  python3 -I tools/check.py [--base REV] [--today YYYY-MM-DD]
+      REV defaults to HEAD, the commit the removed-UID check compares with ('' for none); --today sets the date
+      the coverage warning counts from (default: today).
 
 Fails on:
 - a calendar that differs from what data/ gives (run tools/build.py), or one data/ doesn't give;
@@ -12,6 +14,9 @@ Fails on:
   `-observed`), which must fall on a weekend; a make-up working day (workday) on a weekday;
 - a UID REV had that's gone, unless data/ retires it (`# retired<TAB><UID><TAB><why>`), and a retired UID that
   is still made.
+
+Warns, without failing, when a calendar's coverage ends within WARN_DAYS of today: it covers up to 31 December
+of the last year any of its events starts in, and the next year should be added before then (README, Review).
 """
 import datetime as dt, os, re, subprocess, sys
 
@@ -21,6 +26,9 @@ import build  # noqa: E402
 UID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 ID = re.compile(r"(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*")
 errors = []
+# About six months: Hong Kong gazettes its next year around May and China in November, so a calendar ending on
+# 31 December is warned about from early July, when Hong Kong's next year is due.
+WARN_DAYS = 183
 
 
 def date(v):
@@ -91,8 +99,33 @@ def check_data():
     return retired
 
 
+def coverage():
+    """{calendar file: the last day it covers}: 31 December of the last year any of its events starts in."""
+    out = {}
+    for name in sorted(os.listdir(os.path.join(build.ROOT, "data"))):
+        if not name.endswith(".tsv"):
+            continue
+        meta, rows = build.read(os.path.join(build.ROOT, "data", name))
+        if not rows:
+            continue
+        end = dt.date(max(r["start"].year for r in rows), 12, 31)
+        for cal in meta["calendars"]:
+            out[f"{meta['region'].lower()}-{cal['column'].lower()}.ics"] = end
+    return out
+
+
+def ending(today):
+    """[(calendar, last day)] for each calendar whose coverage ends within WARN_DAYS of today."""
+    return [(name, end) for name, end in sorted(coverage().items()) if (end - today).days < WARN_DAYS]
+
+
+def arg(name, default):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv[1:] else default
+
+
 def main():
-    base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv[1:] else "HEAD"
+    base = arg("--base", "HEAD")
+    today = dt.date.fromisoformat(arg("--today", dt.date.today().isoformat()))
     retired = check_data()
     built = build.outputs()
     on_disk = sorted(n for n in os.listdir(os.path.join(build.ROOT, "calendars")) if n.endswith(".ics"))
@@ -127,6 +160,12 @@ def main():
     for uid in sorted(uids_at(base) - set(seen) - set(retired)):
         errors.append(f"UID {uid} was in {base} and is gone: if that's meant, add `# retired<TAB>{uid}<TAB><why>` "
                       "to its data/ file and say why in the review log")
+    for name, end in ending(today):
+        text = (f"{name} covers up to {end}, {(end - today).days} days from {today}: add {end.year + 1} once its "
+                "source publishes it (README, Review)")
+        # GitHub Actions shows a line in this form as a warning on the run.
+        print(f"::warning title=coverage::{text}" if os.environ.get("GITHUB_ACTIONS") == "true" else f"warning: {text}",
+              file=sys.stderr)
     for e in errors:
         print("error:", e, file=sys.stderr)
     sys.exit(1 if errors else 0)
