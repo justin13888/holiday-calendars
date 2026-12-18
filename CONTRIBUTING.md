@@ -32,8 +32,9 @@ trailing period, then a blank line and a body if the change needs one.
 
 - **type:** `feat` (new data: a year, a region, a calendar; or a new tool feature), `fix` (a wrong date or
   name, a tool bug), `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `style`, `revert`.
-- **scope:** the region (`ca`, `us`, `hk`, `cn`: the `data/` file), or one of `build`, `check`, `compare`
-  (the tools), `hooks`, `actions` (CI), `readme`, `contributing`, `reviews`, `repo` (licence, attributes).
+- **scope:** the region (`ca`, `us`, `hk`, `cn`: the `data/` file), or one of `build`, `check`, `compare`,
+  `update` (the tools; `update` includes `tools/sources/`), `hooks`, `actions` (CI), `readme`, `contributing`,
+  `reviews`, `repo` (licence, attributes, issue forms).
 
 ```text
 feat(hk): 2028 general holidays, from the gazette of 2027-05-xx

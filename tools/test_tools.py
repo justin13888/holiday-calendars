@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Offline tests of tools/update.py and its importers: every source is a fake, so nothing is fetched.
+
+  python3 -I -B tools/test_tools.py
+"""
+import datetime as dt, json, os, shutil, sys, tempfile, unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "sources")]
+import build, update  # noqa: E402
+from common import NeedsHuman  # noqa: E402
+
+D = dt.date
+
+
+def fake(pages):
+    """A fetch that serves pages ({url: bytes}); any other url is a 404."""
+    def fetch(url, tries=3, missing=False):
+        if url in pages:
+            return pages[url]
+        if missing:
+            return None
+        raise NeedsHuman(f"couldn't fetch {url} (HTTP 404): read it by hand")
+    return fetch
+
+
+def data_rows(region, years):
+    """The rows of data/<region>.tsv in years, as update.py writes them."""
+    _, header, rows = update.split(os.path.join(build.ROOT, "data", f"{region}.tsv"))
+    return header, sorted(t for t in rows if int(t[0][:4]) in years)
+
+
+import hk  # noqa: E402
+
+
+def hk_feed(events):
+    return json.dumps({"vcalendar": [{"vevent": [{"dtstart": [s, {"value": "DATE"}], "dtend": [e, {"value": "DATE"}],
+                                                  "summary": n} for s, e, n in events]}]}).encode("utf-8-sig")
+
+
+class HongKong(unittest.TestCase):
+    def test_rows(self):
+        fetch = fake({hk.FEEDS["en"]: hk_feed([("20280101", "20280102", "The first day of January"),
+                                               ("20280126", "20280127", "Lunar New Year\u2019s Day")]),
+                      hk.FEEDS["zh-Hant"]: hk_feed([("20280101", "20280102", "一月一日"),
+                                                    ("20280126", "20280127", "農曆年初一")])})
+        rows = hk.load({2028}, fetch)[2028]
+        self.assertEqual([r["id"] for r in rows], ["2028-first-day-of-january", "2028-lunar-new-years-day"])
+        self.assertEqual((rows[1]["en"], rows[1]["zh-Hant"]), ("Lunar New Year's Day", "農曆年初一"))
+
+    def test_languages_disagree(self):
+        fetch = fake({hk.FEEDS["en"]: hk_feed([("20280101", "20280102", "The first day of January")]),
+                      hk.FEEDS["zh-Hant"]: hk_feed([("20280102", "20280103", "一月一日")])})
+        with self.assertRaises(NeedsHuman):
+            hk.load({2028}, fetch)
+
+
+class Update(unittest.TestCase):
+    """update.region on a copy of the repo, with Hong Kong's feeds faked."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        for d in ("data", "calendars"):
+            shutil.copytree(os.path.join(build.ROOT, d), os.path.join(self.root, d))
+        self.saved = build.ROOT, update.fetch
+        build.ROOT = self.root
+
+    def tearDown(self):
+        build.ROOT, update.fetch = self.saved
+        shutil.rmtree(self.root)
+
+    def run_hk(self, today, change=None):
+        _, rows = data_rows("hk", {2026, 2027})
+        en = [(t[1].replace("-", ""), (D.fromisoformat(t[1]) + dt.timedelta(1)).strftime("%Y%m%d"), t[4]) for t in rows]
+        zh = [(s, e, t[5]) for (s, e, _), t in zip(en, rows)]
+        if change:
+            en, zh = change(en), change(zh)
+        update.fetch = fake({hk.FEEDS["en"]: hk_feed(en), hk.FEEDS["zh-Hant"]: hk_feed(zh)})
+        out = {"needs_human": [], "commits": []}
+        return update.region("hk", D.fromisoformat(today), out), out
+
+    def test_unchanged(self):
+        before = open(os.path.join(self.root, "data", "hk.tsv"), "rb").read()
+        sec, out = self.run_hk("2026-12-18")
+        self.assertEqual((out["commits"], out["needs_human"]), ([], []))
+        self.assertEqual(open(os.path.join(self.root, "data", "hk.tsv"), "rb").read(), before)
+
+    def test_moved_date_retires_uids(self):
+        def move(events):  # National Day 2027 a day later
+            return [(("20271002", "20271003", n) if s == "20271001" else (s, e, n)) for s, e, n in events]
+        sec, out = self.run_hk("2026-12-18", move)
+        self.assertEqual(out["commits"][0]["message"], "fix(hk): 2027 corrected per the 1823 feeds")
+        text = open(os.path.join(self.root, "data", "hk.tsv"), encoding="utf-8").read()
+        self.assertEqual(text.count("# retired\t"), 2)  # one UID per language
+        self.assertIn("2027-national-day\t2027-10-02\t", text)
+
+    def test_next_year_missing(self):
+        sec, out = self.run_hk("2027-07-10")
+        self.assertEqual(len(out["needs_human"]), 1)
+        self.assertIn("2028 isn't published", out["needs_human"][0])
+
+    def test_source_down(self):
+        update.fetch = fake({})
+        out = {"needs_human": [], "commits": []}
+        update.region("hk", D(2026, 12, 18), out)
+        self.assertIn("couldn't fetch", out["needs_human"][0])
+        self.assertEqual(out["commits"], [])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)
