@@ -1,7 +1,9 @@
 # Contributing
 
-This repo is small and meant to stay clean for years: every date in it was read against its source by a person,
-and consumers vendor the files by commit. So the rules are strict.
+This repo is small and meant to stay clean for years: every date in it comes from an official source, was read by
+a person before it reached `main`, and consumers vendor the files by commit. So the rules are strict. The bot
+proposes and the owner signs: a monthly workflow imports the sources by code and opens a pull request, and only
+the owner's signed commits reach `main`.
 
 ## Setup
 
@@ -12,7 +14,8 @@ git config core.hooksPath tools/hooks
 ```
 
 `tools/hooks/pre-commit` rebuilds the calendars and runs `tools/check.py`; `tools/hooks/commit-msg` runs
-`tools/commit_msg.py`. CI runs the same three checks and nothing more.
+`tools/commit_msg.py`. CI (`validate`) runs the same checks and `tools/test_tools.py`, the importers' offline
+tests.
 
 ## Rules
 
@@ -20,9 +23,14 @@ git config core.hooksPath tools/hooks
   changes `data/` carries the rebuilt calendars with it.
 - **One logical change per commit.** A region's new year, a corrected date, a tool change and a review log are
   separate commits. Fold fixes into the commit they fix before pushing; no fixup, squash or merge commits.
-- **Signed commits only,** on a linear history (rebase, never merge).
+- **Signed commits only,** on a linear history (rebase, never merge). The bot's commits are unsigned: they reach
+  `main` only re-signed by the owner (Taking the bot's pull request), never merged on GitHub.
+- **The importers own the data.** `tools/update.py` rewrites every year a source publishes, so a deliberate
+  difference from a source (a name, a rule) goes into its importer (`tools/sources/<region>.py`), not only into
+  `data/`, or the next run proposes the source's version again.
 - **Ids are forever.** A row's id (`<year>-<slug>`) is never renamed or reused. A UID that goes away is retired
-  in its data file with why (`# retired<TAB><UID><TAB><why>`); `tools/check.py` prints the line to add.
+  in its data file with why (`# retired<TAB><UID><TAB><why>`); `tools/check.py` prints the line to add, and
+  `tools/update.py` adds it when a source moves a date.
 - **Every difference is written down.** A review that changes or confirms data logs it in `reviews/<date>.md`.
 
 ## Commits
@@ -37,36 +45,84 @@ trailing period, then a blank line and a body if the change needs one.
   `reviews`, `repo` (licence, attributes, issue forms).
 
 ```text
-feat(hk): 2028 general holidays, from the gazette of 2027-05-xx
+feat(hk): 2028 from the 1823 feeds
 fix(ca): Thanksgiving Day 2028 in French named as canada.ca names it
 docs(reviews): 2027-06 review
 ```
 
-## Adding a year
+## The monthly update
+
+`.github/workflows/update.yml` runs on the 2nd of each month, and by hand (Actions, update, Run workflow; or
+`gh workflow run update.yml`). It runs `tools/update.py`, which regenerates `data/` from the official sources
+(README, Sources) with one importer per region, rebuilds the calendars, and runs the tests, `tools/check.py` and
+`tools/compare.py`. Then:
+
+- **Something differs** (a new year, a corrected date): one pull request from `bot/update`, one commit per
+  region, with what changed, the exact sources read, and compare.py's output. Later runs update it in place; a
+  run that finds nothing to change closes it.
+- **Something needs a person** (a source that couldn't be fetched or didn't read as expected, or a calendar
+  ending within six months whose next year isn't published): one issue labelled `update-bot`, saying what and
+  where. A run that finds nothing closes it. An importer never guesses: it stops and says why.
+
+Locally: `python3 -I tools/update.py` changes `data/` and `calendars/` the same way; read `git diff`, and
+`git checkout -- data calendars` drops it.
+
+## Taking the bot's pull request
+
+The pull request is never merged on GitHub: its commits are unsigned. The owner replays them on `main`, signed:
+
+1. Read the pull request: every added or changed row against the sources it links, day for day, in every
+   language. For China, the notice itself; for a correction, why the source changed.
+2. Replay and check, in a clone with the hooks set up:
+
+   ```sh
+   git fetch origin
+   git switch main && git merge --ff-only origin/main
+   git log --format='%h %s' main..origin/bot/update   # the bot's commits, one per region
+   git cherry-pick -S main..origin/bot/update        # the same commits on main, each signed by you
+   python3 -I tools/build.py --check && python3 -I tools/test_tools.py
+   python3 -I tools/check.py --base origin/main && python3 -I tools/commit_msg.py --range origin/main..HEAD
+   ```
+
+   The commits keep the bot as author; the signature is yours. If `cherry-pick` stops on a conflict, `main` has
+   moved since the run: `git cherry-pick --abort`, run the workflow again, and start over.
+3. Write `reviews/<date>.md` (what was read, every difference and which side is right; the pull request's text
+   is a start) and commit it: `docs(reviews): <date> review`.
+4. `git push origin main`, then `gh pr close <number> --delete-branch --comment "Taken as <first>..<last>"`.
+   GitHub shows every commit on `main` as Verified. Consumers take the new head (Hecamede's calgen:
+   `scripts/holidays-update.sh <commit>`, which checks the signature against the owner's pinned key).
+
+To leave a proposal out, close the pull request and say why; to take one region and not another, cherry-pick
+only that region's commit.
+
+## Adding a year by hand
+
+When the issue says an importer can't read a source:
 
 1. Read the source (README, Sources) for that year, day for day, in every language the region has.
 2. Add the rows to `data/<region>.tsv`: new ids `<year>-<slug>`, the same slugs as earlier years where it's the
-   same holiday; observed days as `<id>-observed`, China's make-up working days as `workday` rows.
+   same holiday; observed days as `<id>-observed`, China's make-up working days as `workday` rows. Use the ids
+   the importer gives (its header says how), so its next run finds nothing to change.
 3. `python3 -I tools/build.py`, then `python3 -I tools/check.py`.
-4. Commit the data and the calendars together: `feat(<region>): <year> ...`.
+4. Commit the data and the calendars together: `feat(<region>): <year> ...`. Then fix the importer, so the next
+   year comes by itself.
 
 ## Adding a region or a language
 
 1. A new `data/<region>.tsv`: the comment header names the source and the rules (see the others), then
    `# region<TAB><CC>`, one `# calendar<TAB><column><TAB><LANGUAGE tag><TAB><calendar name>` per official
    language, the header row and the rows. Only the place's official languages.
-2. Add it to README's Calendars and Sources, and to `tools/compare.py` if a source can be compared by script.
-3. Build, check, and commit the data, the calendars and the README together: `feat(<region>): ...`.
+2. An importer, `tools/sources/<region>.py` (`tools/sources/common.py` says what it provides), standard library
+   only, with offline tests in `tools/test_tools.py`; and the region in `tools/compare.py` if another list can
+   be compared by script.
+3. Add it to README's Calendars and Sources, and to the issue forms' region lists (`.github/ISSUE_TEMPLATE/`).
+4. Commit the importer, then the data, the calendars and the README: `feat(update): ...`, `feat(<region>): ...`.
 
-## Review checklist
+## Issues
 
-Twice a year (README, Review), and whenever a source announces a change:
-
-1. `uv run --no-project --with holidays python -I tools/compare.py` and read every difference.
-2. Read the sources scripts can't: canada.ca (English and French), OPM's Federal Holidays page, the State
-   Council's notice. Confirm each new year day for day, and any change to a past one.
-3. Edit `data/`: a new year gets new ids; a corrected date keeps its id (its UID changes, so retire the old one).
-4. `python3 -I tools/build.py && python3 -I tools/check.py`.
-5. Write `reviews/<date>.md`: what was read, every difference and which side is right.
-6. Commit each change on its own, signed, then the review log; push. Consumers that vendor these files take the
-   new commit.
+Blank issues are off; there are four forms, each with its label: **Wrong or missing holiday**, **New year
+published**, **New region or language**, and **Calendar won't import**. A report about data needs an official
+source: the government's own page, notice or feed, not another calendar app or website. A new region may be
+declined: its source has to publish ahead, and every region is more to review for years. An issue not opened
+from a form is closed by `.github/workflows/issues.yml` with a pointer back to the forms; maintainers' issues
+are left alone.
