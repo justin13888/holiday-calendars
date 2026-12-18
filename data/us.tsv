@@ -1,0 +1,45 @@
+# United States: the eleven federal holidays of 5 U.S.C. 6103(a), named as the law names them, on the dates OPM's
+# Federal Holidays page lists. A holiday on a Saturday is observed the Friday before, on a Sunday the Monday after
+# (OPM); the observed day can fall in the year before (New Year's Day 2028 on 2027-12-31).
+# region	US
+# calendar	en	en-US	United States federal holidays
+id	start	days	kind	en
+2026-new-year	2026-01-01	1	holiday	New Year's Day
+2026-king-birthday	2026-01-19	1	holiday	Birthday of Martin Luther King, Jr.
+2026-washington-birthday	2026-02-16	1	holiday	Washington's Birthday
+2026-memorial-day	2026-05-25	1	holiday	Memorial Day
+2026-juneteenth	2026-06-19	1	holiday	Juneteenth National Independence Day
+2026-independence-day-observed	2026-07-03	1	observed	Independence Day (observed)
+2026-independence-day	2026-07-04	1	holiday	Independence Day
+2026-labor-day	2026-09-07	1	holiday	Labor Day
+2026-columbus-day	2026-10-12	1	holiday	Columbus Day
+2026-veterans-day	2026-11-11	1	holiday	Veterans Day
+2026-thanksgiving	2026-11-26	1	holiday	Thanksgiving Day
+2026-christmas	2026-12-25	1	holiday	Christmas Day
+2027-new-year	2027-01-01	1	holiday	New Year's Day
+2027-king-birthday	2027-01-18	1	holiday	Birthday of Martin Luther King, Jr.
+2027-washington-birthday	2027-02-15	1	holiday	Washington's Birthday
+2027-memorial-day	2027-05-31	1	holiday	Memorial Day
+2027-juneteenth-observed	2027-06-18	1	observed	Juneteenth National Independence Day (observed)
+2027-juneteenth	2027-06-19	1	holiday	Juneteenth National Independence Day
+2027-independence-day	2027-07-04	1	holiday	Independence Day
+2027-independence-day-observed	2027-07-05	1	observed	Independence Day (observed)
+2027-labor-day	2027-09-06	1	holiday	Labor Day
+2027-columbus-day	2027-10-11	1	holiday	Columbus Day
+2027-veterans-day	2027-11-11	1	holiday	Veterans Day
+2027-thanksgiving	2027-11-25	1	holiday	Thanksgiving Day
+2027-christmas-observed	2027-12-24	1	observed	Christmas Day (observed)
+2027-christmas	2027-12-25	1	holiday	Christmas Day
+2028-new-year-observed	2027-12-31	1	observed	New Year's Day (observed)
+2028-new-year	2028-01-01	1	holiday	New Year's Day
+2028-king-birthday	2028-01-17	1	holiday	Birthday of Martin Luther King, Jr.
+2028-washington-birthday	2028-02-21	1	holiday	Washington's Birthday
+2028-memorial-day	2028-05-29	1	holiday	Memorial Day
+2028-juneteenth	2028-06-19	1	holiday	Juneteenth National Independence Day
+2028-independence-day	2028-07-04	1	holiday	Independence Day
+2028-labor-day	2028-09-04	1	holiday	Labor Day
+2028-columbus-day	2028-10-09	1	holiday	Columbus Day
+2028-veterans-day-observed	2028-11-10	1	observed	Veterans Day (observed)
+2028-veterans-day	2028-11-11	1	holiday	Veterans Day
+2028-thanksgiving	2028-11-23	1	holiday	Thanksgiving Day
+2028-christmas	2028-12-25	1	holiday	Christmas Day
