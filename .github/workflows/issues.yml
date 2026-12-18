@@ -1,0 +1,29 @@
+# Admits only issues opened from one of the four forms (.github/ISSUE_TEMPLATE/). Blank issues are off on the
+# web, but the API and gh can still open one: an issue with none of the forms' labels, from someone who isn't a
+# maintainer, is closed with a pointer to the forms. Only gh with GITHUB_TOKEN; it checks out and runs no code,
+# and reads the issue only through its labels and number, passed as environment variables.
+name: issues
+on:
+  issues:
+    types: [opened]
+permissions: {}
+jobs:
+  admit:
+    if: ${{ !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write # close the issue and say why
+    steps:
+      - name: Close an issue no form opened
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          LABELS: ${{ toJSON(github.event.issue.labels.*.name) }}
+        run: |
+          if jq -e 'any(.[]; IN("wrong-holiday", "new-year", "new-region", "import-problem", "update-bot"))' <<<"$LABELS" >/dev/null; then
+            echo "Opened from a form."
+            exit 0
+          fi
+          gh issue close "$NUMBER" --reason "not planned" --comment "Issues here are opened from one of the forms, each of which asks for what a report needs (an official source above all): https://github.com/$GH_REPO/issues/new/choose. CONTRIBUTING.md, Issues, says why. Closed automatically; please open it again from a form."
