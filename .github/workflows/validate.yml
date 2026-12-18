@@ -25,6 +25,8 @@ jobs:
           if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then echo "BASE=$base" >> "$GITHUB_ENV"; fi
       - name: Calendars rebuild byte for byte from data/
         run: python3 -I -B tools/build.py --check
+      - name: The tools' offline tests pass
+        run: python3 -I -B tools/test_tools.py
       - name: Calendars and data pass tools/check.py
         run: python3 -I -B tools/check.py --base "${BASE:-}"
       - name: Commit messages follow CONTRIBUTING.md
