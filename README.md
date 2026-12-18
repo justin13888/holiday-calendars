@@ -1,8 +1,9 @@
 # holiday-calendars
 
-Public holiday calendars as static iCalendar files, curated by hand from official sources and checked against
-other published lists at each review. Holidays change rarely and are announced ahead, so a reviewed file beats a
-library or a scraper running every day: every date here was read against its source by a person.
+Public holiday calendars as static iCalendar files, imported by code from official sources and checked against
+other published lists, then read and signed by a person before they reach `main`. Holidays change rarely and are
+announced ahead, so a reviewed file beats a library or a scraper running every day: the bot proposes, the owner
+signs.
 
 They're written for Stalwart (shared, read-only calendars every account can turn on), but they're plain `.ics`
 files: import one, or subscribe to its raw URL, in any calendar app.
@@ -22,45 +23,63 @@ language per reader.
 | `calendars/cn-zh-hans.ics` | Mainland China | Simplified Chinese (`zh-Hans-CN`) | 中国法定节假日 | 2026-2027 |
 
 Hong Kong 2028 is added once it's gazetted (mid-2027), China 2028 once the State Council's notice is out
-(November 2027). Hong Kong is never in Simplified Chinese.
+(November 2027); Canada and the United States each run two years past the current one. Hong Kong is never in
+Simplified Chinese.
 
 Every event is all-day, free (`TRANSP:TRANSPARENT`), with no alarm, and `CATEGORIES` says what it is: `HOLIDAY`,
 `OBSERVED` (the weekday a weekend holiday moves to) or `WORKDAY` (China's make-up working days, 调休上班).
 
 ## Sources
 
-What each file follows, and what it's compared with at each review (`tools/compare.py`):
+What each file follows, read by its importer (`tools/sources/<region>.py`, standard library only), and what it's
+compared with (`tools/compare.py`):
 
-- **Canada:** the Canada Labour Code's ten general holidays for federally regulated workplaces, named as
-  canada.ca's English and French pages name them (Annual vacations and general holidays; Congés annuels et jours
-  fériés). Not the federal public service's twelve: no Easter Monday, no Civic Holiday. The Code moves six of them
-  off a weekend to "the scheduled work day immediately before or after"; the observed rows put it on the next
-  weekday, as canada-holidays.ca does. Compared with canada-holidays.ca's federal list and python-holidays'
-  `government` category.
+- **Canada:** the Canada Labour Code's ten general holidays for federally regulated workplaces: its definition
+  of "general holiday" (section 166), read from Justice Canada's consolidated XML of the Code
+  (`justicecanada/laws-lois-xml`, English and French), must read word for word as the importer expects, and the
+  dates follow from fixed rules. Not the federal public service's twelve: no Easter Monday, no Civic Holiday.
+  Names as canada.ca's English and French pages give them (Annual vacations and general holidays; Congés annuels
+  et jours fériés), kept in the importer because canada.ca refuses scripts. The Code moves six of them off a
+  weekend to "the scheduled work day immediately before or after"; the observed rows put it on the next weekday,
+  as canada-holidays.ca does. Compared with canada-holidays.ca's federal list and python-holidays' `government`
+  category.
 - **United States:** the eleven holidays of 5 U.S.C. 6103(a), named as the law names them, on the dates OPM's
-  Federal Holidays page lists (observed: Saturday to the Friday before, Sunday to the Monday after). Compared with
-  python-holidays. OPM's `holidays.ics` refuses scripts.
-- **Hong Kong:** the government's general holidays, from its 1823 iCalendar feeds (`en.ics`, `tc.ics`, linked
-  from gov.hk's General holidays page), word for word. Compared with the live feeds and python-holidays.
-- **China:** the State Council General Office's notice for each year (2027: 国办发明电〔2026〕10号), as holiday-cn
-  (MIT) records it, make-up working days included. Compared with holiday-cn's feed and python-holidays.
+  holidays feed (`holidays.ics`, of OPM's Federal Holidays page) lists, each checked against the law's rule
+  (observed: Saturday to the Friday before, Sunday to the Monday after). Compared with python-holidays.
+- **Hong Kong:** the government's general holidays, from its 1823 feeds (`en.json`, `tc.json`; the same as
+  `en.ics`, `tc.ics`, linked from gov.hk's General holidays page), word for word. Compared with the iCalendar
+  feeds and python-holidays.
+- **China:** the State Council General Office's notice for each year (2027: 国办发明电〔2026〕10号), read on
+  www.gov.cn sentence by sentence, every weekday and count checked, make-up working days included; found and
+  cross-checked through holiday-cn (MIT), whose `<year>.json` names the notice. Compared with holiday-cn's feed
+  and python-holidays.
 - **Also looked at:** Apple's and Thunderbird's holiday calendars, which differ per platform; Thunderbird's China
   file had 2027's Spring Festival wrong and no make-up days (December 2026).
 
-Each review's findings, discrepancies included, are in `reviews/<date>.md`.
+An importer that can't fetch its source, or finds anything it doesn't expect (a new holiday, a sentence of
+another shape, a date off its rule or the cross-check), stops and says what a person has to read; it never
+guesses. Each review's findings, discrepancies included, are in `reviews/<date>.md`.
 
 ## Layout
 
-- `data/<region>.tsv`: the curated data, one row per event, with every language's name. Edit only this.
+- `data/<region>.tsv`: the data, one row per event, with every language's name; written by `tools/update.py`,
+  or by hand when an importer can't read its source.
 - `calendars/*.ics`: generated from `data/` by `tools/build.py`. Never edited by hand.
 - `tools/build.py`: writes the calendars; `--check` fails if one is stale. Standard library only.
 - `tools/check.py`: validates the data and every calendar (see its header).
-- `tools/compare.py`: prints where `data/` differs from the inputs above.
+- `tools/update.py`: regenerates `data/` from the sources through `tools/sources/<region>.py`, and reports what
+  changed and what needs a person. `tools/test_tools.py`: its offline tests.
+- `tools/compare.py`: prints where `data/` differs from the other lists above (`tools/compare-requirements.txt`
+  pins python-holidays for the workflow).
 - `tools/commit_msg.py`, `tools/hooks/`: the commit-message and pre-commit checks (CONTRIBUTING.md).
 - `reviews/`: one log per review.
+- `.github/`: the workflows below, and the issue forms (blank issues are off).
 
-CI (`.github/workflows/validate.yml`) only validates: the calendars rebuild byte for byte from `data/`,
-`tools/check.py` passes, and every commit message follows CONTRIBUTING.md. Every commit is signed.
+`validate` only validates: the calendars rebuild byte for byte from `data/`, the tools' tests and
+`tools/check.py` pass (with a warning once a calendar's coverage ends within six months), and every commit
+message follows CONTRIBUTING.md. `update` (monthly) proposes changes from the sources as one pull request and
+anything that needs a person as one issue. `issues` closes an issue no form opened. Every commit on `main` is
+signed.
 
 ## UIDs
 
@@ -81,13 +100,11 @@ data does (`DTSTAMP` is fixed).
 
 ## Review
 
-Twice a year, and whenever a source announces a change:
-
-- **June:** Hong Kong's next year (gazetted around May); extend Canada and the United States so each covers two
-  years ahead.
-- **November:** China's next year (the notice comes early November).
-
-The checklist, and how to add a year or a region, are in CONTRIBUTING.md.
+The `update` workflow imports every source on the 2nd of each month. A new year shows up as a pull request
+once its source publishes it: Hong Kong's around May, China's in early November, Canada's and the United States'
+each January (two years ahead). The owner reads it against the sources and takes it with signed commits; a
+calendar ending within six months with nothing published opens an issue. CONTRIBUTING.md has the steps, and how
+to add a year or a region by hand.
 
 ## Licence
 
