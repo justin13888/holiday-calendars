@@ -1,0 +1,5 @@
+# tools/compare.py's one dependency, python-holidays, and its own, pinned with hashes so the update workflow
+# (.github/workflows/update.yml) installs exactly these: pip install --require-hashes --only-binary :all: -r this.
+holidays==0.111 --hash=sha256:5c3efd8f343c786df333e65b38d98661d584207349ebaaa75426131067ebb504
+python-dateutil==4.0.0 --hash=sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c
+tzdata==2026.6 --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec

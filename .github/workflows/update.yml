@@ -1,0 +1,151 @@
+# Bot proposes, the owner signs. Monthly, and on demand, regenerates data/ from the official sources
+# (tools/update.py), rebuilds and checks the calendars, and compares them with the other published lists
+# (tools/compare.py). When anything differs it opens or updates one pull request from bot/update; when something
+# needs a person (a source that couldn't be read or didn't hold, or a year not published with coverage ending
+# within six months) it opens or updates one issue. Each closes itself on a run that finds nothing for it.
+#
+# The bot's commits are unsigned and never reach main: main's ruleset requires signed commits, and the owner
+# takes the pull request by re-signing its commits locally (CONTRIBUTING.md, Taking the bot's pull request).
+# Only GITHUB_TOKEN; actions pinned by commit. The job that reads the sources and runs the repo's code can't
+# write; the job that writes runs only git and gh, and refuses a patch outside data/ and calendars/.
+name: update
+on:
+  schedule:
+    - cron: "23 7 2 * *" # 07:23 UTC on the 2nd of each month
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Import from the official sources
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 -I -B tools/update.py --summary "$RUNNER_TEMP/out/summary.md" --json "$RUNNER_TEMP/out/update.json"
+      - name: Calendars rebuild byte for byte from data/
+        run: python3 -I -B tools/build.py --check
+      - name: The tools' offline tests pass
+        run: python3 -I -B tools/test_tools.py
+      - name: Calendars and data pass tools/check.py
+        run: python3 -I -B tools/check.py --base HEAD
+      - name: Compare with the other published lists
+        # A cross-check for the reviewer: its differences and its failures go into the pull request, not the job.
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --disable-pip-version-check --require-hashes --only-binary :all: \
+            -r tools/compare-requirements.txt
+          "$RUNNER_TEMP/venv/bin/python" -I -B tools/compare.py > "$RUNNER_TEMP/out/compare.txt" 2>&1 ||
+            echo "tools/compare.py failed: exit $?" >> "$RUNNER_TEMP/out/compare.txt"
+      - name: The change as a patch
+        run: git diff --binary > "$RUNNER_TEMP/out/update.patch"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: update
+          path: ${{ runner.temp }}/out/
+          retention-days: 30
+          if-no-files-found: error
+
+  publish:
+    needs: import
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # push bot/update; main's ruleset refuses these unsigned commits
+      pull-requests: write # open, edit or close the one pull request
+      issues: write # open, edit or close the one issue
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: update
+          path: ${{ runner.temp }}/out
+      - name: The issue, when something needs a person
+        run: |
+          OUT=$RUNNER_TEMP/out
+          issue=$(gh issue list --label update-bot --state open --json number --jq '.[0].number // empty')
+          if [ "$(jq '.needs_human | length' "$OUT/update.json")" = 0 ]; then
+            [ -z "$issue" ] || gh issue close "$issue" --comment "Nothing needs a person any more: $RUN"
+            exit 0
+          fi
+          {
+            echo "The [update workflow]($RUN) found what it can't do alone:"
+            echo
+            jq -r '.needs_human[] | "- " + .' "$OUT/update.json"
+            echo
+            echo "Each line names the source and what to do. A run that finds nothing to do closes this issue."
+          } > "$RUNNER_TEMP/issue.md"
+          if [ -n "$issue" ]; then
+            gh issue edit "$issue" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --title "Holiday data: needs a person" --label update-bot --body-file "$RUNNER_TEMP/issue.md"
+          fi
+      - name: The pull request, when the data differs
+        run: |
+          OUT=$RUNNER_TEMP/out
+          branch=bot/update
+          pr=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty')
+          if [ "$(jq -r .changed "$OUT/update.json")" != true ]; then
+            [ -z "$pr" ] || gh pr close "$pr" --delete-branch --comment "Nothing differs from the sources any more: $RUN"
+            echo "Nothing differs from the sources."
+            exit 0
+          fi
+          outside=$(git apply --numstat "$OUT/update.patch" | cut -f3 | grep -Ev '^(data/[a-z-]+\.tsv|calendars/[a-z-]+\.ics)$' || true)
+          if [ -n "$outside" ]; then
+            echo "::error::the patch changes files outside data/ and calendars/: $outside"
+            exit 1
+          fi
+          git apply "$OUT/update.patch"
+          git switch -c "$branch"
+          export GIT_AUTHOR_NAME="github-actions[bot]" GIT_COMMITTER_NAME="github-actions[bot]"
+          export GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com" GIT_COMMITTER_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+          # Dated as main's head, so the same change on the same main is the same commit and a re-run pushes nothing.
+          GIT_AUTHOR_DATE=$(git log -1 --format=%cI) && export GIT_AUTHOR_DATE GIT_COMMITTER_DATE="$GIT_AUTHOR_DATE"
+          for i in $(seq 0 $(($(jq '.commits | length' "$OUT/update.json") - 1))); do
+            jq -r ".commits[$i].message" "$OUT/update.json" > "$RUNNER_TEMP/message"
+            paths=()
+            while IFS= read -r p; do paths+=("$p"); done < <(jq -r ".commits[$i].paths[]" "$OUT/update.json")
+            git add -- "${paths[@]}"
+            git commit --quiet --no-verify -F "$RUNNER_TEMP/message" -- "${paths[@]}"
+          done
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::the patch changed files no commit took: $(git status --porcelain | tr '\n' ' ')"
+            exit 1
+          fi
+          # The token only for this push, never left in .git/config.
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push --force --quiet origin "$branch"
+          {
+            cat "$OUT/summary.md"
+            echo
+            echo "<details><summary>tools/compare.py: the other published lists</summary>"
+            echo
+            echo '```text'
+            head -c 40000 "$OUT/compare.txt"
+            echo '```'
+            echo "</details>"
+            echo
+            echo "Opened by the [update workflow]($RUN). Not to be merged here: the owner reads the sources above and"
+            echo "takes it with signed commits (CONTRIBUTING.md, Taking the bot's pull request)."
+          } > "$RUNNER_TEMP/pr.md"
+          title="Holiday data from the official sources, $(jq -r .today "$OUT/update.json")"
+          if [ -n "$pr" ]; then
+            gh pr edit "$pr" --title "$title" --body-file "$RUNNER_TEMP/pr.md"
+          elif ! gh pr create --head "$branch" --base main --title "$title" --label update-bot --body-file "$RUNNER_TEMP/pr.md"; then
+            echo "::error::couldn't open the pull request (bot/update is pushed). fix: Settings, Actions, General, allow GitHub Actions to create pull requests"
+            exit 1
+          fi
