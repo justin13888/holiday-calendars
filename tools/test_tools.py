@@ -164,5 +164,56 @@ class Canada(unittest.TestCase):
             ca.load({2029}, code(en=ca.EXPECTED["en"].replace("Boxing Day", "Boxing Day, Easter Monday")))
 
 
+import cn  # noqa: E402
+
+NOTICE_URL = "https://www.gov.cn/zhengce/zhengceku/202611/content_7085102.htm"
+# The 2027 notice (国办发明电〔2026〕10号) as its page has it, less the page around it.
+NOTICE = """<html><head><script>var x = "一、假：";</script></head><body><h1>国务院办公厅关于2027年部分节假日安排的通知</h1>
+<p>各省、自治区、直辖市人民政府，国务院各部委、各直属机构：</p>
+<p>经国务院批准，现将2027年元旦、春节、清明节、劳动节、端午节、中秋节和国庆节放假调休日期的具体安排通知如下。</p>
+<p><strong>一、元旦：</strong>1月1日（周五）至3日（周日）放假，共3天。</p>
+<p><strong>二、春节：</strong>2月5日（农历除夕、周五）至13日（农历正月初八、周六）放假调休，共9天。1月31日（周日）、2月14日（周日）上班。</p>
+<p><strong>三、清明节：</strong>4月3日（周六）至5日（周一）放假，共3天。</p>
+<p><strong>四、劳动节：</strong>5月1日（周六）至5日（周三）放假调休，共5天。5月8日（周六）上班。</p>
+<p><strong>五、端午节：</strong>6月9日（周三）放假，共1天。</p>
+<p><strong>六、中秋节：</strong>9月15日（周三）放假，共1天。</p>
+<p><strong>七、国庆节：</strong>10月1日（周五）至7日（周四）放假调休，共7天。9月26日（周日）、10月9日（周六）上班。</p>
+<p>鼓励单位和个人结合落实带薪年休假等制度，实际形成较长假期。</p></body></html>"""
+
+
+def china(notice=NOTICE, drop=None):
+    """holiday-cn's 2027.json, built from data/cn.tsv, and the notice."""
+    _, rows = data_rows("cn", {2027})
+    days = [{"name": "x", "date": str(D.fromisoformat(t[1]) + dt.timedelta(i)), "isOffDay": t[3] == "holiday"}
+            for t in rows for i in range(int(t[2]))]
+    days = [d for d in days if d["date"] != drop]
+    listed = json.dumps({"year": 2027, "papers": [NOTICE_URL], "days": days}).encode()
+    return fake({cn.HOLIDAY_CN.format(year=2027): listed, NOTICE_URL: notice.encode()})
+
+
+class China(unittest.TestCase):
+    def test_reproduces_data(self):
+        header, rows = data_rows("cn", {2027})
+        got = cn.load({2027, 2028}, china())
+        self.assertEqual(list(got), [2027])  # 2028.json isn't out: not published
+        self.assertEqual(sorted(update.as_tuple(header, r) for r in got[2027]), rows)
+
+    def test_wrong_weekday(self):
+        with self.assertRaises(NeedsHuman):
+            cn.load({2027}, china(NOTICE.replace("6月9日（周三）", "6月9日（周四）")))
+
+    def test_unreadable_sentence(self):
+        with self.assertRaises(NeedsHuman):
+            cn.load({2027}, china(NOTICE.replace("共1天。</p>\n<p><strong>六", "共1天。另行通知。</p>\n<p><strong>六")))
+
+    def test_count_off(self):
+        with self.assertRaises(NeedsHuman):
+            cn.load({2027}, china(NOTICE.replace("放假调休，共9天", "放假调休，共8天")))
+
+    def test_holiday_cn_disagrees(self):
+        with self.assertRaises(NeedsHuman):
+            cn.load({2027}, china(drop="2027-05-08"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
