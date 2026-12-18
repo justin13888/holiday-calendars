@@ -1,0 +1,31 @@
+# Validates only: no secrets, no writes, no deploys. The same checks as tools/hooks/, over what was pushed.
+name: validate
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Base commit
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        # The commit before this push or pull request; none for a new branch, so every commit is checked.
+        run: |
+          base=${PR_BASE:-$BEFORE}
+          if [ -n "$base" ] && git cat-file -e "$base^{commit}" 2>/dev/null; then echo "BASE=$base" >> "$GITHUB_ENV"; fi
+      - name: Calendars rebuild byte for byte from data/
+        run: python3 -I -B tools/build.py --check
+      - name: Calendars and data pass tools/check.py
+        run: python3 -I -B tools/check.py --base "${BASE:-}"
+      - name: Commit messages follow CONTRIBUTING.md
+        run: python3 -I -B tools/commit_msg.py --range "${BASE:+$BASE..}HEAD"
