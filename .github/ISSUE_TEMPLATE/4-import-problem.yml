@@ -1,0 +1,34 @@
+name: Calendar won't import
+description: A calendar file that a calendar app refuses, or shows wrongly.
+title: "Calendar won't import: "
+labels: [import-problem]
+body:
+  - type: dropdown
+    id: calendar
+    attributes:
+      label: Calendar file
+      options:
+        - calendars/ca-en.ics
+        - calendars/ca-fr.ics
+        - calendars/us-en.ics
+        - calendars/hk-en.ics
+        - calendars/hk-zh-hant.ics
+        - calendars/cn-zh-hans.ics
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Client and version
+      description: The app, its version and the platform, and whether you imported the file or subscribed to its URL.
+      placeholder: Thunderbird 140.2 on Fedora, imported
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Error text
+      description: The message the app gave, word for word, or what it showed wrongly.
+      render: text
+    validations:
+      required: true

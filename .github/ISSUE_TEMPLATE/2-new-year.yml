@@ -1,0 +1,32 @@
+name: New year published
+description: A region's government has published a year the calendars don't cover yet.
+title: "New year published: "
+labels: [new-year]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A monthly workflow imports each region's new year from its official source once it's published, and
+        opens a pull request; report here when a source has published and the calendars still lack the year.
+  - type: dropdown
+    id: region
+    attributes:
+      label: Region
+      options: [Canada (ca), United States (us), Hong Kong (hk), Mainland China (cn)]
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: Year
+      placeholder: "2028"
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source URL
+      description: Where the government published that year (the gazette, notice, page or feed).
+      placeholder: https://
+    validations:
+      required: true

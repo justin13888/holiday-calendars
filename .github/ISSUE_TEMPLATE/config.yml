@@ -1,0 +1,6 @@
+# Only the four forms: every report names an official source (CONTRIBUTING.md, Issues).
+blank_issues_enabled: false
+contact_links:
+  - name: What this repo takes, and how to report
+    url: https://github.com/justin13888/holiday-calendars/blob/main/CONTRIBUTING.md#issues
+    about: Every report needs an official source; read this if none of the forms fits.

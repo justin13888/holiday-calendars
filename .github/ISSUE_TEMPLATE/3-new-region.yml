@@ -1,0 +1,38 @@
+name: New region or language
+description: Ask for a place, or one of a place's official languages, the calendars don't have.
+title: "New region or language: "
+labels: [new-region]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This may be declined. A region is added only with an official source that publishes its holidays ahead,
+        ideally in a form a script can read, and only in the place's official languages; every region is one
+        more source to review for years. CONTRIBUTING.md, Adding a region or a language, has the rules.
+  - type: input
+    id: region
+    attributes:
+      label: Region
+      description: The place, and which holidays (national, federal, a province's, a sector's).
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: One of the place's official languages.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source URL
+      description: The government page, notice or feed that publishes the holidays.
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Anything else
+      description: Optional. How far ahead the source publishes, and whether it has a feed.
