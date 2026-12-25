@@ -44,3 +44,26 @@ id	start	days	kind	en	fr
 2028-remembrance-day-observed	2028-11-13	1	observed	Remembrance Day (observed)	Jour du Souvenir (jour observé)
 2028-christmas	2028-12-25	1	holiday	Christmas Day	Jour de Noël
 2028-boxing-day	2028-12-26	1	holiday	Boxing Day	Lendemain de Noël
+2029-new-year	2029-01-01	1	holiday	New Year's Day	Jour de l'An
+2029-good-friday	2029-03-30	1	holiday	Good Friday	Vendredi saint
+2029-victoria-day	2029-05-21	1	holiday	Victoria Day	Fête de Victoria
+2029-canada-day	2029-07-01	1	holiday	Canada Day	Fête du Canada
+2029-canada-day-observed	2029-07-02	1	observed	Canada Day (observed)	Fête du Canada (jour observé)
+2029-labour-day	2029-09-03	1	holiday	Labour Day	Fête du Travail
+2029-truth-reconciliation	2029-09-30	1	holiday	National Day for Truth and Reconciliation	Journée nationale de la vérité et de la réconciliation
+2029-truth-reconciliation-observed	2029-10-01	1	observed	National Day for Truth and Reconciliation (observed)	Journée nationale de la vérité et de la réconciliation (jour observé)
+2029-thanksgiving	2029-10-08	1	holiday	Thanksgiving Day	Jour de l'Action de grâces
+2029-remembrance-day	2029-11-11	1	holiday	Remembrance Day	Jour du Souvenir
+2029-remembrance-day-observed	2029-11-12	1	observed	Remembrance Day (observed)	Jour du Souvenir (jour observé)
+2029-christmas	2029-12-25	1	holiday	Christmas Day	Jour de Noël
+2029-boxing-day	2029-12-26	1	holiday	Boxing Day	Lendemain de Noël
+2030-new-year	2030-01-01	1	holiday	New Year's Day	Jour de l'An
+2030-good-friday	2030-04-19	1	holiday	Good Friday	Vendredi saint
+2030-victoria-day	2030-05-20	1	holiday	Victoria Day	Fête de Victoria
+2030-canada-day	2030-07-01	1	holiday	Canada Day	Fête du Canada
+2030-labour-day	2030-09-02	1	holiday	Labour Day	Fête du Travail
+2030-truth-reconciliation	2030-09-30	1	holiday	National Day for Truth and Reconciliation	Journée nationale de la vérité et de la réconciliation
+2030-thanksgiving	2030-10-14	1	holiday	Thanksgiving Day	Jour de l'Action de grâces
+2030-remembrance-day	2030-11-11	1	holiday	Remembrance Day	Jour du Souvenir
+2030-christmas	2030-12-25	1	holiday	Christmas Day	Jour de Noël
+2030-boxing-day	2030-12-26	1	holiday	Boxing Day	Lendemain de Noël
