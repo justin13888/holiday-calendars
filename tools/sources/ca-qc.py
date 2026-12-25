@@ -14,6 +14,7 @@ from common import NeedsHuman
 PAGE = "https://www.cnesst.gouv.qc.ca/fr/conditions-travail/conges/jours-feries/liste-jours-feries"
 SHORT = "the CNESST's list"
 DUE = None  # fixed rules: every year is known
+REFUSES_GITHUB = True  # HTTP 403 to the update workflow, 2026-12-25; it answers other machines
 SOURCES = [("Liste des jours fériés, CNESST", PAGE)]
 EXPECTED = [
     "le 1er janvier (jour de l'An)",

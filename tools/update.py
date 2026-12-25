@@ -2,9 +2,11 @@
 """Regenerate data/ from the official sources, through the importers in tools/sources/. Standard library only.
 
   python3 -I tools/update.py [--check] [--only REGION,...] [--today YYYY-MM-DD] [--summary FILE] [--json FILE]
+                             [--on-github]
 
 All or nothing: every region is read and checked in memory first, and data/ and calendars/ are written only when
-none failed. With --check nothing is written.
+none failed. With --check nothing is written. --on-github, for the monthly check only, passes over a source known to
+refuse GitHub's machines (REFUSES_GITHUB in its importer) when it can't be fetched, and says so.
 
   exit 0  done: updated, or nothing to change (with --check: nothing to change)
   exit 2  --check only: the sources differ from data/
@@ -170,6 +172,9 @@ def markdown(out):
     if out["failures"]:
         md += ["**Failed, so nothing was written:**", ""]
         md += [f"- **{f['region']}** (`{f['importer']}`): {f['error']}" for f in out["failures"]] + [""]
+    if out["skipped"]:
+        md += ["**Not checked from here:** these sources refuse GitHub's machines. tools/publish.py checks them.", ""]
+        md += [f"- **{f['region']}**: {f['error']}" for f in out["skipped"]] + [""]
     for sec in out["regions"]:
         md += [f"### {sec['region']}", ""] + [f"- {l}" for l in sec["lines"] + sec["notes"]] + [""]
         if sec["tables"]:
@@ -184,8 +189,10 @@ def write(path, text):
         f.write(text)
 
 
-def run(today, only=(), dry=False):
+def run(today, only=(), dry=False, on_github=False):
     """Read every region; write the change unless dry or something failed. Returns the report."""
+    if on_github and not dry:
+        sys.exit("--on-github is for --check: an update reads every source")
     names = sorted(f[:-4] for f in os.listdir(os.path.join(build.ROOT, "data")) if f.endswith(".tsv"))
     unknown = sorted(set(only) - set(names))
     if unknown:
@@ -194,6 +201,9 @@ def run(today, only=(), dry=False):
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
         results = list(pool.map(lambda n: attempt(n, today), names))
     out = {"today": today.isoformat(), "regions": [s for s, _ in results if s], "failures": [f for _, f in results if f]}
+    out["skipped"] = [f for f in out["failures"] if on_github and f["fetch"]
+                      and getattr(importlib.import_module(f["region"]), "REFUSES_GITHUB", False)]
+    out["failures"] = [f for f in out["failures"] if f not in out["skipped"]]
     out["commits"] = [{"region": s["region"], "message": s["message"], "paths": s["paths"]}
                       for s in out["regions"] if s["text"] is not None]
     out["changed"] = bool(out["commits"])
@@ -209,7 +219,7 @@ def run(today, only=(), dry=False):
 def main():
     dry = "--check" in sys.argv[1:]
     out = run(dt.date.fromisoformat(arg("--today", dt.date.today().isoformat())),
-              list(filter(None, arg("--only", "").split(","))), dry)
+              list(filter(None, arg("--only", "").split(","))), dry, "--on-github" in sys.argv[1:])
     print(out["summary"])
     if arg("--summary"):
         write(arg("--summary"), out["summary"])

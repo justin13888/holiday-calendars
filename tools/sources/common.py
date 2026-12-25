@@ -6,6 +6,7 @@ An importer is a module in this directory named after its data file (`hk.py` for
   SHORT     the sources in a few words, for commit messages (`the 1823 feeds`)
   DUE       (month, day) its next year is expected by, or None when the next year is always out; past it, a missing
             next year is a failure
+  REFUSES_GITHUB  optional: True when the source refuses GitHub's machines, so only the owner's own runs can read it
   READ      optional: [(label, url)] load() appends what it read beyond SOURCES (China's notice of each year)
   load(years, fetch) -> {year: [row]}: the rows of each year in `years` its sources publish; a year they don't
             publish yet is left out. A row is a dict with the data file's columns (`row()` below), its id's year

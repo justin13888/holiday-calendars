@@ -44,6 +44,9 @@ changing anything: `python3 -I tools/update.py --check` (exit 0 the same, 2 chan
 There's no need to remember these. A check runs on GitHub on the 2nd of each month and keeps one issue open while
 there's something to do, a source that failed or a year past its date included. It can't change the repository.
 
+**Quebec's source refuses GitHub**, so that check passes it over and only `tools/publish.py` reads it. The January
+run covers it each year.
+
 GitHub switches scheduled checks off after 60 days without activity in a repository. The check switches itself back
 on every month, which should prevent that but isn't guaranteed; `tools/publish.py` says so if it's off.
 Running that command in January, July and December covers everything even with no check at all.
@@ -52,7 +55,7 @@ Running that command in January, July and December covers everything even with n
 
 | It says | Do this |
 | --- | --- |
-| `couldn't fetch` in the GitHub issue | Run `tools/publish.py` on your machine: some sources refuse GitHub's addresses. If it works, nothing is wrong. |
+| `couldn't fetch` in the GitHub issue | Run `tools/publish.py` on your machine: some sources refuse GitHub's addresses. If it works, nothing is wrong; if it keeps happening, set `REFUSES_GITHUB` in that importer. |
 | `couldn't fetch` on your machine | Open the address in a browser. Down: wait. Moved: change it in the importer. |
 | `now reads ..., not ...` | The law or its page changed. Read it, then update the importer's expected text, and its `HOLIDAYS` if a holiday did change, with `since` for a new one. |
 | `no longer lists`, `looks incomplete`, `the importer broke`, `isn't the usual shape` | The source changed shape. Read it, then fix the importer named, with a test of the new shape. |

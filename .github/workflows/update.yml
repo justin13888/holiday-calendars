@@ -1,6 +1,7 @@
 # The alarm. Monthly, and on demand, asks every official source whether data/ is still right (tools/update.py
 # --check), and keeps one issue open while there's something to do: new or corrected data, a source that changed or
-# couldn't be read, a year that's overdue. A run that finds nothing closes it.
+# couldn't be read, a year that's overdue. A run that finds nothing closes it. A source known to refuse GitHub's
+# machines (Quebec's) is passed over with a note; tools/publish.py reads it on the owner's machine.
 #
 # It changes nothing here: no job can write to the repository's contents, so every commit and release is the owner's,
 # signed (tools/publish.py, MAINTENANCE.md). The job that reads the sources and runs the repo's code can't write
@@ -28,7 +29,7 @@ jobs:
         # 0 nothing to do, 2 data to publish, 1 a failure: each is the issue's to say. Without a report it's a crash.
         run: |
           mkdir -p "$RUNNER_TEMP/out"
-          python3 -I -B tools/update.py --check --json "$RUNNER_TEMP/out/update.json" || echo "exit $?"
+          python3 -I -B tools/update.py --check --on-github --json "$RUNNER_TEMP/out/update.json" || echo "exit $?"
           test -s "$RUNNER_TEMP/out/update.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

@@ -183,6 +183,17 @@ class Update(unittest.TestCase):
         update.fetch = broken
         self.fails(update.run(D(2026, 12, 18), ["hk"]), "the importer broke at test_tools.py:", before)
 
+    def test_refuses_github(self):
+        """The monthly check passes over Quebec's refusal, but nothing else about it, and no other source's."""
+        today = D(2026, 12, 18)
+        update.fetch = fake({})
+        out = update.run(today, ["ca-qc", "ca-on"], True, on_github=True)
+        self.assertEqual(([f["region"] for f in out["failures"]], [f["region"] for f in out["skipped"]]), (["ca-on"], ["ca-qc"]))
+        self.assertIn("Not checked from here", out["summary"])
+        self.assertEqual(len(update.run(today, ["ca-qc"], True)["failures"]), 1)
+        update.fetch = lambda url, tries=3, missing=False: b"<html>We moved</html>"
+        self.assertEqual(len(update.run(today, ["ca-qc"], True, on_github=True)["failures"]), 1)
+
     def test_one_failure_stops_all(self):
         """Hong Kong changed and Ontario is down: neither is written."""
         before = self.files()
