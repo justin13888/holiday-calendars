@@ -1,6 +1,6 @@
 # Hong Kong: the general holidays the government gazettes a year ahead, from its 1823 iCalendar feeds (en.ics,
 # tc.ics), word for word except a typographic apostrophe made plain. Traditional Chinese only, never Simplified.
-# A year is added once it's gazetted (2028: expected mid-2027).
+# A year is added once it's gazetted, around May of the year before.
 # region	HK
 # calendar	en	en-HK	Hong Kong general holidays
 # calendar	zh-Hant	zh-Hant-HK	香港公眾假期
