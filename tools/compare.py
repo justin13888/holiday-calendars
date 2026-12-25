@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Compare data/ with the inputs a review reads, and print every difference. Prints; changes nothing.
 
-  uv run --no-project --with holidays python -I tools/compare.py [years...]   (default: every year in data/)
+  uv run --no-project --with-requirements tools/compare-requirements.txt python -I tools/compare.py [years...]
+      (default: every year in data/)
 
 Inputs: the Hong Kong government's 1823 feeds and holiday-cn's feed (fetched live), canada-holidays.ca's federal
-list, and python-holidays (CA government, US, HK, CN). OPM's page, canada.ca and the State Council's notice
-refuse or don't suit a script: read them by hand (README, Review). A difference isn't an error by itself; the
-review log says which side is right.
+and provincial lists, and python-holidays. None of these is where data/ comes from, except Hong Kong's feeds and
+holiday-cn in another format. A difference isn't an error by itself; the review log says which side is right. An
+input that can't be read is said so and passed over, and the exit status is then 1.
 """
 import datetime as dt, json, os, re, sys, urllib.request
 
@@ -15,9 +16,14 @@ import build  # noqa: E402
 
 FEEDS = {"hk-en": "https://www.1823.gov.hk/common/ical/en.ics", "hk-zh-hant": "https://www.1823.gov.hk/common/ical/tc.ics",
          "cn-zh-hans": "https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/holiday-cn.ics"}
-LIBRARY = {"ca-en": ("CA", ("government",), "en_CA"), "ca-fr": ("CA", ("government",), "fr"),
-           "us-en": ("US", ("public",), "en_US"), "hk-en": ("HK", ("public",), "en_HK"),
-           "hk-zh-hant": ("HK", ("public",), "zh_HK"), "cn-zh-hans": ("CN", ("public",), "zh_CN")}
+PROVINCES = {"ca-on-en": ("ON", "nameEn"), "ca-bc-en": ("BC", "nameEn"), "ca-ab-en": ("AB", "nameEn"),
+             "ca-qc-fr": ("QC", "nameFr")}
+# calendar: (country, province, categories, language)
+LIBRARY = {"ca-en": ("CA", None, ("government",), "en_CA"), "ca-fr": ("CA", None, ("government",), "fr"),
+           "ca-on-en": ("CA", "ON", ("public",), "en_CA"), "ca-bc-en": ("CA", "BC", ("public",), "en_CA"),
+           "ca-ab-en": ("CA", "AB", ("public",), "en_CA"), "ca-qc-fr": ("CA", "QC", ("public",), "fr"),
+           "us-en": ("US", None, ("public",), "en_US"), "hk-en": ("HK", None, ("public",), "en_HK"),
+           "hk-zh-hant": ("HK", None, ("public",), "zh_HK"), "cn-zh-hans": ("CN", None, ("public",), "zh_CN")}
 
 
 def get(url):
@@ -66,27 +72,52 @@ def report(label, mine, theirs):
             print(f"  {label}: name        {d} ours {a} theirs {b}")
 
 
-def main():
-    years = {int(y) for y in sys.argv[1:]} or {int(r["start"].year) for f in os.listdir(os.path.join(build.ROOT, "data"))
-                                                if f.endswith(".tsv") for r in build.read(os.path.join(build.ROOT, "data", f))[1]}
-    mine = ours(years)
-    for cal, url in FEEDS.items():
-        print(f"{cal} against {url}")
-        report("feed", mine[cal], {x for x in feed_days(get(url)) if x[0].year in years})
-    print("ca-en, ca-fr against canada-holidays.ca (federal)")
+def api(path, key, years):
+    """{(date, name)} from canada-holidays.ca: each holiday on its own date, observed or not."""
+    out = set()
     for y in sorted(years):
-        api = json.loads(get(f"https://canada-holidays.ca/api/v1/holidays?year={y}&federal=true"))["holidays"]
-        for lang, key in (("ca-en", "nameEn"), ("ca-fr", "nameFr")):
-            theirs = {(dt.date.fromisoformat(h["date"]), h[key].replace("\u2019", "'")) for h in api}
-            report(f"api {y}", {x for x in mine[lang] if x[0].year == y and "(" not in x[1]}, theirs)
+        got = json.loads(get(f"https://canada-holidays.ca/api/v1/{path}year={y}{'&federal=true' if 'holidays' in path else ''}"))
+        listed = got["holidays"] if "holidays" in got else got["province"]["holidays"]
+        out |= {(dt.date.fromisoformat(h["date"]), h[key].replace("\u2019", "'")) for h in listed}
+    return out
+
+
+def main():
+    data = os.path.join(build.ROOT, "data")
+    years = {int(y) for y in sys.argv[1:]} or {r["start"].year for f in os.listdir(data) if f.endswith(".tsv")
+                                                for r in build.read(os.path.join(data, f))[1]}
+    mine, failed = ours(years), []
+
+    def against(cal, what, label, load, own=lambda x: True):
+        print(f"{cal} against {what}")
+        try:
+            theirs = load()
+        except Exception as e:  # one list down doesn't hide what the others say
+            failed.append(what)
+            print(f"  {label}: couldn't be read ({type(e).__name__}: {e})")
+            return
+        # Only the years this calendar covers: python-holidays computes Hong Kong's and China's before they're published.
+        covered = {d.year for d, _ in mine[cal]}
+        report(label, {x for x in mine[cal] if own(x)}, {x for x in theirs if x[0].year in covered})
+
+    for cal, url in FEEDS.items():
+        against(cal, url, "feed", lambda: {x for x in feed_days(get(url)) if x[0].year in years})
+    # Its observed dates aren't compared: ours follow each law, which often sets none.
+    plain = lambda x: "(observed)" not in x[1] and "(jour observé)" not in x[1]  # noqa: E731
+    for cal, key in (("ca-en", "nameEn"), ("ca-fr", "nameFr")):
+        against(cal, "canada-holidays.ca (federal)", "api", lambda: api("holidays?", key, years), plain)
+    for cal, (province, key) in PROVINCES.items():
+        against(cal, f"canada-holidays.ca ({province})", "api", lambda: api(f"provinces/{province}?", key, years), plain)
     try:
         import holidays
     except ImportError:
-        sys.exit("python-holidays not installed: run under `uv run --with holidays`")
-    for cal, (cc, cats, lang) in LIBRARY.items():
-        print(f"{cal} against python-holidays {holidays.__version__} {cc} {cats} {lang}")
-        h = holidays.country_holidays(cc, years=sorted(years), categories=cats, language=lang)
-        report("library", mine[cal], {(d, n) for d, names in h.items() for n in names.split("; ")})
+        sys.exit("python-holidays not installed: run it as this file's header says")
+    for cal, (cc, subdiv, cats, lang) in LIBRARY.items():
+        against(cal, f"python-holidays {holidays.__version__} {cc} {subdiv or ''} {cats} {lang}", "library",
+                lambda: {(d, n) for d, names in holidays.country_holidays(
+                    cc, subdiv=subdiv, years=sorted(years), categories=cats, language=lang).items()
+                    for n in names.split("; ")})
+    sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":
