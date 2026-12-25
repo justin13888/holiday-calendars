@@ -1,33 +1,76 @@
 # holiday-calendars
 
-Public holiday calendars as static iCalendar files, imported by code from official sources and checked against
-other published lists, then read and signed by a person before they reach `main`. Holidays change rarely and are
-announced ahead, so a reviewed file beats a library or a scraper running every day: the bot proposes, the owner
-signs.
+Public holiday calendars as static iCalendar files, imported by code from official sources, read and signed by a
+person before each release. Subscribe once and new years and corrections arrive by themselves.
 
-They're written for Stalwart (shared, read-only calendars every account can turn on), but they're plain `.ics`
-files: import one, or subscribe to its raw URL, in any calendar app.
+**[Pick a calendar and subscribe](https://justin13888.github.io/holiday-calendars/)**
 
 ## Calendars
 
-One calendar per place and official language: an iCalendar event has one title, so a calendar can't switch
-language per reader.
+| Place | Language | Address to subscribe to |
+| --- | --- | --- |
+| Canada, federal | English | `https://justin13888.github.io/holiday-calendars/ca-en.ics` |
+| Canada, federal | French | `https://justin13888.github.io/holiday-calendars/ca-fr.ics` |
+| Ontario | English | `https://justin13888.github.io/holiday-calendars/ca-on-en.ics` |
+| British Columbia | English | `https://justin13888.github.io/holiday-calendars/ca-bc-en.ics` |
+| Alberta | English | `https://justin13888.github.io/holiday-calendars/ca-ab-en.ics` |
+| Quebec | French | `https://justin13888.github.io/holiday-calendars/ca-qc-fr.ics` |
+| United States, federal | English | `https://justin13888.github.io/holiday-calendars/us-en.ics` |
+| Hong Kong | English | `https://justin13888.github.io/holiday-calendars/hk-en.ics` |
+| Hong Kong | Traditional Chinese | `https://justin13888.github.io/holiday-calendars/hk-zh-hant.ics` |
+| Mainland China | Simplified Chinese | `https://justin13888.github.io/holiday-calendars/cn-zh-hans.ics` |
 
-| File | Place | Language | Name | Years |
-| --- | --- | --- | --- | --- |
-| `calendars/ca-en.ics` | Canada, federal | English (`en-CA`) | Canada federal holidays | 2026-2028 |
-| `calendars/ca-fr.ics` | Canada, federal | French (`fr-CA`) | Jours fériés fédéraux du Canada | 2026-2028 |
-| `calendars/us-en.ics` | United States, federal | English (`en-US`) | United States federal holidays | 2026-2028 |
-| `calendars/hk-en.ics` | Hong Kong | English (`en-HK`) | Hong Kong general holidays | 2026-2027 |
-| `calendars/hk-zh-hant.ics` | Hong Kong | Traditional Chinese (`zh-Hant-HK`) | 香港公眾假期 | 2026-2027 |
-| `calendars/cn-zh-hans.ics` | Mainland China | Simplified Chinese (`zh-Hans-CN`) | 中国法定节假日 | 2026-2027 |
+**In Canada, take one:** your province's, or the federal one if your employer is federally regulated (banks,
+airlines, telecoms). They overlap, so two together show most days twice.
 
-Hong Kong 2028 is added once it's gazetted (mid-2027), China 2028 once the State Council's notice is out
-(November 2027); Canada and the United States each run two years past the current one. Hong Kong is never in
-Simplified Chinese.
+**Years:** every calendar starts at 2026 and no year is ever removed. It runs as far ahead as its government has
+published, up to four years: so Canada and the United States reach further than Hong Kong (next year from about
+May) and China (next year from November). Each file is complete, so one fetch is always enough.
 
-Every event is all-day, free (`TRANSP:TRANSPARENT`), with no alarm, and `CATEGORIES` says what it is: `HOLIDAY`,
-`OBSERVED` (the weekday a weekend holiday moves to) or `WORKDAY` (China's make-up working days, 调休上班).
+**Ways to keep up to date:**
+
+- **Subscribe** to an address above: nothing more to do. It serves the latest release.
+- **Import a file** from the [latest release](https://github.com/justin13888/holiday-calendars/releases/latest):
+  import the newer one when you want more years. In an app that goes by event UIDs, it updates events in place.
+- **Pin a release** if you build on this: its files never change. Each release's notes list every event that
+  changed since the one before. `data/*.tsv`, attached too, is the easier form for a program.
+
+There's one calendar per place and official language, since an iCalendar event has one title. Every event is
+all-day, free (`TRANSP:TRANSPARENT`), with no alarm, and `CATEGORIES` says what it is: `HOLIDAY`, `OBSERVED` (the
+weekday a weekend holiday moves to) or `WORKDAY` (China's make-up working days, 调休上班).
+
+## Can I trust it?
+
+Two different things, so choose:
+
+- **A pinned release** needs one look. It can't change afterwards, so there's nothing to review again.
+- **A subscription** trusts the owner's future releases as well. What backs that: only a signed tag is released,
+  every change is listed event by event, and anyone can repeat the import from the official sources.
+
+No bot can change a date. The monthly check only opens an issue; every commit and release tag is signed by the
+owner; the tools use Python's standard library alone; and the calendars hold no links, alarms or attachments.
+
+### Verify it yourself
+
+```sh
+git clone https://github.com/justin13888/holiday-calendars && cd holiday-calendars
+tag=$(git describe --tags --abbrev=0)
+git switch --detach "$tag"
+
+# Signed by the owner. Compare the keys with https://api.github.com/users/justin13888/ssh_signing_keys
+git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag "$tag"
+
+# The calendars are exactly what data/ gives, and data/ is exactly what the governments publish today
+python3 -I tools/build.py --check
+python3 -I tools/update.py --check
+
+# The files on the release are the ones at this tag
+gh release download "$tag" --dir /tmp/holidays && (cd /tmp/holidays && sha256sum -c SHA256SUMS)
+python3 -I tools/release.py assets "$tag" /tmp/rebuilt && diff -r /tmp/rebuilt /tmp/holidays
+```
+
+`update.py --check` also exits 2 when a government has published something newer than the release; it lists what.
+`gh release verify "$tag"` adds GitHub's own statement that the release hasn't changed since it came out.
 
 ## Sources
 
@@ -43,6 +86,16 @@ compared with (`tools/compare.py`):
   weekend to "the scheduled work day immediately before or after"; the observed rows put it on the next weekday,
   as canada-holidays.ca does. Compared with canada-holidays.ca's federal list and python-holidays' `government`
   category.
+- **Ontario:** the nine public holidays of the Employment Standards Act, 2000 (section 1), from the document
+  e-Laws' page loads.
+- **British Columbia:** the eleven statutory holidays of the Employment Standards Act (section 1), from BC Laws' XML.
+- **Alberta:** the nine general holidays every employer must recognize, from alberta.ca, whose printed dates must
+  match too. The optional ones (Heritage Day, Boxing Day and others) are left out.
+- **Quebec:** the CNESST's list, in French. Good Friday or Easter Monday is each employer's choice, so both are
+  there and say so.
+- **The four provinces** have an `OBSERVED` day only where the source itself sets one: 2 July when Canada Day is a
+  Sunday, in Alberta and Quebec. Elsewhere the day off for a weekend holiday is up to each employer. Compared with
+  canada-holidays.ca and python-holidays, which works out observed days of its own.
 - **United States:** the eleven holidays of 5 U.S.C. 6103(a), named as the law names them, on the dates OPM's
   holidays feed (`holidays.ics`, of OPM's Federal Holidays page) lists, each checked against the law's rule
   (observed: Saturday to the Friday before, Sunday to the Monday after). Compared with python-holidays.
@@ -57,29 +110,24 @@ compared with (`tools/compare.py`):
   file had 2027's Spring Festival wrong and no make-up days (December 2026).
 
 An importer that can't fetch its source, or finds anything it doesn't expect (a new holiday, a sentence of
-another shape, a date off its rule or the cross-check), stops and says what a person has to read; it never
-guesses. Each review's findings, discrepancies included, are in `reviews/<date>.md`.
+another shape, a missing year, a date off its rule or the cross-check), stops the whole update and says what a
+person has to read; it never guesses. Each review's findings, discrepancies included, are in `reviews/<date>.md`.
 
 ## Layout
 
 - `data/<region>.tsv`: the data, one row per event, with every language's name; written by `tools/update.py`,
   or by hand when an importer can't read its source.
 - `calendars/*.ics`: generated from `data/` by `tools/build.py`. Never edited by hand.
-- `tools/build.py`: writes the calendars; `--check` fails if one is stale. Standard library only.
-- `tools/check.py`: validates the data and every calendar (see its header).
-- `tools/update.py`: regenerates `data/` from the sources through `tools/sources/<region>.py`, and reports what
-  changed and what needs a person. `tools/test_tools.py`: its offline tests.
-- `tools/compare.py`: prints where `data/` differs from the other lists above (`tools/compare-requirements.txt`
-  pins python-holidays for the workflow).
+- `tools/publish.py`: the one command that updates and releases (MAINTENANCE.md).
+- `tools/update.py`: regenerates `data/` from the sources through `tools/sources/<region>.py`, all or nothing.
+- `tools/build.py`, `tools/check.py`: write the calendars; validate the data and every calendar.
+- `tools/release.py`, `tools/website.py`: a release's files and notes; the page people subscribe from.
+- `tools/compare.py`: prints where `data/` differs from the other lists above.
+- `tools/test_tools.py`: offline tests of all of it.
 - `tools/commit_msg.py`, `tools/hooks/`: the commit-message and pre-commit checks (CONTRIBUTING.md).
 - `reviews/`: one log per review.
-- `.github/`: the workflows below, and the issue forms (blank issues are off).
-
-`validate` only validates: the calendars rebuild byte for byte from `data/`, the tools' tests and
-`tools/check.py` pass (with a warning once a calendar's coverage ends within six months), and every commit
-message follows CONTRIBUTING.md. `update` (monthly) proposes changes from the sources as one pull request and
-anything that needs a person as one issue. `issues` closes an issue no form opened. Every commit on `main` is
-signed.
+- `.github/`: `validate` checks every push; `update` asks the sources monthly and opens an issue; `release`
+  publishes a signed tag; `issues` closes an issue no form opened. `allowed_signers` has the owner's keys.
 
 ## UIDs
 
@@ -98,13 +146,10 @@ updates an event in place; a corrected date is a new UID. A UID that disappears 
 (`# retired<TAB><UID><TAB><why>`), or `tools/check.py` refuses the commit. Event content changes only when the
 data does (`DTSTAMP` is fixed).
 
-## Review
+## Maintenance
 
-The `update` workflow imports every source on the 2nd of each month. A new year shows up as a pull request
-once its source publishes it: Hong Kong's around May, China's in early November, Canada's and the United States'
-each January (two years ahead). The owner reads it against the sources and takes it with signed commits; a
-calendar ending within six months with nothing published opens an issue. CONTRIBUTING.md has the steps, and how
-to add a year or a region by hand.
+[MAINTENANCE.md](MAINTENANCE.md) says what is promised, when each year is due, and what happens if this stops being
+maintained. [CONTRIBUTING.md](CONTRIBUTING.md) says how to report a date or add a region.
 
 ## Licence
 
