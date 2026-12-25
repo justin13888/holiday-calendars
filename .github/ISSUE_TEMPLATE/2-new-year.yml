@@ -6,13 +6,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        A monthly workflow imports each region's new year from its official source once it's published, and
-        opens a pull request; report here when a source has published and the calendars still lack the year.
+        A monthly check notices each region's new year once its official source publishes it, and the owner then
+        releases it; report here when a source has published and the calendars still lack the year.
   - type: dropdown
     id: region
     attributes:
       label: Region
-      options: [Canada (ca), United States (us), Hong Kong (hk), Mainland China (cn)]
+      options: [Canada federal (ca), Ontario (ca-on), British Columbia (ca-bc), Alberta (ca-ab), Quebec (ca-qc), United States (us), Hong Kong (hk), Mainland China (cn)]
     validations:
       required: true
   - type: input

@@ -12,7 +12,7 @@ body:
     id: region
     attributes:
       label: Region
-      options: [Canada (ca), United States (us), Hong Kong (hk), Mainland China (cn)]
+      options: [Canada federal (ca), Ontario (ca-on), British Columbia (ca-bc), Alberta (ca-ab), Quebec (ca-qc), United States (us), Hong Kong (hk), Mainland China (cn)]
     validations:
       required: true
   - type: dropdown
