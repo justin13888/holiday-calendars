@@ -26,9 +26,14 @@ KINDS = {"holiday", "observed", "workday"}
 
 
 def read(path):
+    with open(path, encoding="utf-8") as f:
+        return parse(f.read(), path)
+
+
+def parse(text, path):
     meta = {"calendars": [], "retired": {}}
     rows, header = [], None
-    for n, line in enumerate(open(path, encoding="utf-8").read().splitlines(), 1):
+    for n, line in enumerate(text.splitlines(), 1):
         if not line.strip():
             continue
         if line.startswith("#"):
@@ -78,7 +83,9 @@ def uid(calendar, row):
 def calendar(meta, cal, rows):
     region, lang = meta["region"].lower(), cal["column"].lower()
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:" + PRODID, "CALSCALE:GREGORIAN",
-             "NAME:" + escape(cal["name"]), "X-WR-CALNAME:" + escape(cal["name"])]
+             "NAME:" + escape(cal["name"]), "X-WR-CALNAME:" + escape(cal["name"]),
+             # A subscribed app should look again weekly (RFC 7986 5.7, and the older name Outlook reads).
+             "REFRESH-INTERVAL;VALUE=DURATION:P1W", "X-PUBLISHED-TTL:P1W"]
     for r in sorted(rows, key=lambda r: (r["start"], r["id"])):
         lines += ["BEGIN:VEVENT",
                   "UID:" + uid(f"{region}-{lang}", r),
@@ -103,18 +110,27 @@ def outputs():
     return out
 
 
-if __name__ == "__main__":
-    check = "--check" in sys.argv[1:]
+def write(check=False):
+    """Write every calendar that differs from data/ (with check, write nothing); returns their names."""
     stale = []
     for name, text in outputs().items():
         path = os.path.join(ROOT, "calendars", name)
-        old = open(path, encoding="utf-8", newline="").read() if os.path.exists(path) else None
+        old = None
+        if os.path.exists(path):
+            with open(path, encoding="utf-8", newline="") as f:
+                old = f.read()
         if old == text:
             continue
         stale.append(name)
         if not check:
             with open(path, "w", encoding="utf-8", newline="") as f:
                 f.write(text)
+    return stale
+
+
+if __name__ == "__main__":
+    check = "--check" in sys.argv[1:]
+    stale = write(check)
     if check and stale:
         sys.exit("stale: " + ", ".join(stale) + " (run tools/build.py)")
     print(("stale: " if check else "written: ") + (", ".join(stale) or "none"))
