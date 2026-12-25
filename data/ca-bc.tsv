@@ -1,0 +1,61 @@
+# British Columbia: the eleven statutory holidays of the Employment Standards Act (section 1), for workplaces under
+# B.C. law. It replaces the federal calendar there, not adds to it. Boxing Day isn't one, and the Act sets no common
+# day off for a holiday on a weekend, so there are no observed rows.
+# region	CA-BC
+# calendar	en	en-CA	British Columbia statutory holidays
+id	start	days	kind	en
+2026-new-year	2026-01-01	1	holiday	New Year's Day
+2026-family-day	2026-02-16	1	holiday	Family Day
+2026-good-friday	2026-04-03	1	holiday	Good Friday
+2026-victoria-day	2026-05-18	1	holiday	Victoria Day
+2026-canada-day	2026-07-01	1	holiday	Canada Day
+2026-british-columbia-day	2026-08-03	1	holiday	British Columbia Day
+2026-labour-day	2026-09-07	1	holiday	Labour Day
+2026-truth-reconciliation	2026-09-30	1	holiday	National Day for Truth and Reconciliation
+2026-thanksgiving	2026-10-12	1	holiday	Thanksgiving Day
+2026-remembrance-day	2026-11-11	1	holiday	Remembrance Day
+2026-christmas	2026-12-25	1	holiday	Christmas Day
+2027-new-year	2027-01-01	1	holiday	New Year's Day
+2027-family-day	2027-02-15	1	holiday	Family Day
+2027-good-friday	2027-03-26	1	holiday	Good Friday
+2027-victoria-day	2027-05-24	1	holiday	Victoria Day
+2027-canada-day	2027-07-01	1	holiday	Canada Day
+2027-british-columbia-day	2027-08-02	1	holiday	British Columbia Day
+2027-labour-day	2027-09-06	1	holiday	Labour Day
+2027-truth-reconciliation	2027-09-30	1	holiday	National Day for Truth and Reconciliation
+2027-thanksgiving	2027-10-11	1	holiday	Thanksgiving Day
+2027-remembrance-day	2027-11-11	1	holiday	Remembrance Day
+2027-christmas	2027-12-25	1	holiday	Christmas Day
+2028-new-year	2028-01-01	1	holiday	New Year's Day
+2028-family-day	2028-02-21	1	holiday	Family Day
+2028-good-friday	2028-04-14	1	holiday	Good Friday
+2028-victoria-day	2028-05-22	1	holiday	Victoria Day
+2028-canada-day	2028-07-01	1	holiday	Canada Day
+2028-british-columbia-day	2028-08-07	1	holiday	British Columbia Day
+2028-labour-day	2028-09-04	1	holiday	Labour Day
+2028-truth-reconciliation	2028-09-30	1	holiday	National Day for Truth and Reconciliation
+2028-thanksgiving	2028-10-09	1	holiday	Thanksgiving Day
+2028-remembrance-day	2028-11-11	1	holiday	Remembrance Day
+2028-christmas	2028-12-25	1	holiday	Christmas Day
+2029-new-year	2029-01-01	1	holiday	New Year's Day
+2029-family-day	2029-02-19	1	holiday	Family Day
+2029-good-friday	2029-03-30	1	holiday	Good Friday
+2029-victoria-day	2029-05-21	1	holiday	Victoria Day
+2029-canada-day	2029-07-01	1	holiday	Canada Day
+2029-british-columbia-day	2029-08-06	1	holiday	British Columbia Day
+2029-labour-day	2029-09-03	1	holiday	Labour Day
+2029-truth-reconciliation	2029-09-30	1	holiday	National Day for Truth and Reconciliation
+2029-thanksgiving	2029-10-08	1	holiday	Thanksgiving Day
+2029-remembrance-day	2029-11-11	1	holiday	Remembrance Day
+2029-christmas	2029-12-25	1	holiday	Christmas Day
+2030-new-year	2030-01-01	1	holiday	New Year's Day
+2030-family-day	2030-02-18	1	holiday	Family Day
+2030-good-friday	2030-04-19	1	holiday	Good Friday
+2030-victoria-day	2030-05-20	1	holiday	Victoria Day
+2030-canada-day	2030-07-01	1	holiday	Canada Day
+2030-british-columbia-day	2030-08-05	1	holiday	British Columbia Day
+2030-labour-day	2030-09-02	1	holiday	Labour Day
+2030-truth-reconciliation	2030-09-30	1	holiday	National Day for Truth and Reconciliation
+2030-thanksgiving	2030-10-14	1	holiday	Thanksgiving Day
+2030-remembrance-day	2030-11-11	1	holiday	Remembrance Day
+2030-christmas	2030-12-25	1	holiday	Christmas Day
