@@ -7,12 +7,13 @@ so New Year's Day 2028 is observed 2027-12-31, filed under 2028). Every date is 
 a name OPM adds, or a date that breaks the rule, needs a person. Inauguration Day (6103(c), the Washington area
 only) is left out.
 """
-import datetime as dt
+import datetime as dt, re
 
 from common import NeedsHuman, ical_date, ical_events, last_weekday, nth_weekday, plain, row
 
 FEED = "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/holidays.ics"
 SHORT = "OPM's holidays feed"
+DUE = None  # OPM lists several years ahead
 SOURCES = [("OPM, Federal Holidays (iCalendar feed of https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/)",
             FEED)]
 MON, THU = 0, 3
@@ -41,7 +42,10 @@ def observed(day):
 def load(years, fetch):
     found = {}
     for e in ical_events(fetch(FEED).decode("utf-8")):
-        name, day = plain(e.get("SUMMARY", "")), ical_date(e.get("DTSTART", "00000000"))
+        name = plain(e.get("SUMMARY", ""))
+        if not re.fullmatch(r"\d{8}.*", e.get("DTSTART", "")):
+            raise NeedsHuman(f"OPM's feed has an event without a date ({name!r}): it changed shape")
+        day = ical_date(e["DTSTART"])
         if name in SKIP:
             continue
         if name not in HOLIDAYS:

@@ -14,6 +14,7 @@ from common import NeedsHuman, row
 
 HOLIDAY_CN = "https://raw.githubusercontent.com/NateScarlet/holiday-cn/master/{year}.json"
 SHORT = "the State Council's notice"
+DUE = (12, 10)  # the notice comes out in November
 SOURCES = [("holiday-cn, the year's notice address and the cross-check", "https://github.com/NateScarlet/holiday-cn")]
 READ = []  # each notice and holiday-cn file load() read, for the report
 SLUGS = {"元旦": "new-year", "春节": "spring-festival", "清明节": "qingming", "劳动节": "labour-day",

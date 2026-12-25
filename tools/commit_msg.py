@@ -11,7 +11,8 @@ import os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TYPES = ("build", "chore", "ci", "docs", "feat", "fix", "refactor", "revert", "style", "test")
-SCOPES = {"actions", "build", "check", "compare", "contributing", "hooks", "readme", "repo", "reviews", "update"}
+SCOPES = {"actions", "build", "check", "compare", "contributing", "hooks", "maintenance", "publish", "readme", "repo", "reviews",
+          "site", "update"}
 HEADER = re.compile(r"(?P<type>[a-z]+)\((?P<scope>[a-z0-9-]+)\)!?: (?P<subject>\S.*)")
 
 

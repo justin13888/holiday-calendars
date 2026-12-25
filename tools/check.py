@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Check data/ and calendars/. Standard library only; the pre-commit hook and CI run it, and so can you:
 
-  python3 -I tools/check.py [--base REV] [--today YYYY-MM-DD]
-      REV defaults to HEAD, the commit the removed-UID check compares with ('' for none); --today sets the date
-      the coverage warning counts from (default: today).
+  python3 -I tools/check.py [--base REV]
+      REV defaults to HEAD, the commit the removed-UID check compares with ('' for none).
 
 Fails on:
 - a calendar that differs from what data/ gives (run tools/build.py), or one data/ doesn't give;
@@ -15,8 +14,7 @@ Fails on:
 - a UID REV had that's gone, unless data/ retires it (`# retired<TAB><UID><TAB><why>`), and a retired UID that
   is still made.
 
-Warns, without failing, when a calendar's coverage ends within WARN_DAYS of today: it covers up to 31 December
-of the last year any of its events starts in, and the next year should be added before then (README, Review).
+Whether a next year is overdue is tools/update.py's to say: each importer has the date it's expected by.
 """
 import datetime as dt, os, re, subprocess, sys
 
@@ -26,9 +24,6 @@ import build  # noqa: E402
 UID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
 ID = re.compile(r"(\d{4})-[a-z0-9]+(?:-[a-z0-9]+)*")
 errors = []
-# About six months: Hong Kong gazettes its next year around May and China in November, so a calendar ending on
-# 31 December is warned about from early July, when Hong Kong's next year is due.
-WARN_DAYS = 183
 
 
 def date(v):
@@ -65,34 +60,40 @@ def uids_at(rev):
     return out
 
 
+def check_rows(name, rows):
+    """What's wrong with a data file's rows: ids, spans, observed and make-up days."""
+    errors, by_id = [], {}
+    for r in rows:
+        m = ID.fullmatch(r["id"])
+        if not m or abs(int(m[1]) - r["start"].year) > 1:
+            errors.append(f"{name}: id {r['id']!r} isn't <year>-<slug> for a day in {r['start']}")
+        if r["id"] in by_id:
+            errors.append(f"{name}: id {r['id']} used twice")
+        by_id[r["id"]] = r
+        if r["days"] < 1:
+            errors.append(f"{name}: {r['id']} ends before it starts")
+    for r in rows:
+        start = r["start"]
+        if r["kind"] == "observed":
+            holiday = by_id.get(r["id"].removesuffix("-observed"))
+            if start.weekday() >= 5:
+                errors.append(f"{name}: {r['id']} observed on a weekend")
+            if holiday is None or holiday["start"].weekday() < 5 or abs((start - holiday["start"]).days) > 4:
+                errors.append(f"{name}: {r['id']} has no weekend holiday within four days")
+        if r["kind"] == "workday" and start.weekday() < 5:
+            errors.append(f"{name}: {r['id']} make-up working day on a weekday")
+    return errors
+
+
 def check_data():
-    """Rows: ids, spans, observed and make-up days. Returns every retired UID."""
+    """check_rows() over every data file. Returns every retired UID."""
     retired = {}
     for name in sorted(os.listdir(os.path.join(build.ROOT, "data"))):
         if not name.endswith(".tsv"):
             continue
         meta, rows = build.read(os.path.join(build.ROOT, "data", name))
         retired.update(meta["retired"])
-        by_id = {}
-        for r in rows:
-            m = ID.fullmatch(r["id"])
-            if not m or abs(int(m[1]) - r["start"].year) > 1:
-                errors.append(f"{name}: id {r['id']!r} isn't <year>-<slug> for a day in {r['start']}")
-            if r["id"] in by_id:
-                errors.append(f"{name}: id {r['id']} used twice")
-            by_id[r["id"]] = r
-            if r["days"] < 1:
-                errors.append(f"{name}: {r['id']} ends before it starts")
-        for r in rows:
-            start = r["start"]
-            if r["kind"] == "observed":
-                holiday = by_id.get(r["id"].removesuffix("-observed"))
-                if start.weekday() >= 5:
-                    errors.append(f"{name}: {r['id']} observed on a weekend")
-                if holiday is None or holiday["start"].weekday() < 5 or abs((start - holiday["start"]).days) > 4:
-                    errors.append(f"{name}: {r['id']} has no weekend holiday within four days")
-            if r["kind"] == "workday" and start.weekday() < 5:
-                errors.append(f"{name}: {r['id']} make-up working day on a weekday")
+        errors.extend(check_rows(name, rows))
     for u in retired:
         if not UID.fullmatch(u):
             errors.append(f"retired {u!r} isn't a UID")
@@ -114,18 +115,12 @@ def coverage():
     return out
 
 
-def ending(today):
-    """[(calendar, last day)] for each calendar whose coverage ends within WARN_DAYS of today."""
-    return [(name, end) for name, end in sorted(coverage().items()) if (end - today).days < WARN_DAYS]
-
-
 def arg(name, default):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv[1:] else default
 
 
 def main():
     base = arg("--base", "HEAD")
-    today = dt.date.fromisoformat(arg("--today", dt.date.today().isoformat()))
     retired = check_data()
     built = build.outputs()
     on_disk = sorted(n for n in os.listdir(os.path.join(build.ROOT, "calendars")) if n.endswith(".ics"))
@@ -160,12 +155,6 @@ def main():
     for uid in sorted(uids_at(base) - set(seen) - set(retired)):
         errors.append(f"UID {uid} was in {base} and is gone: if that's meant, add `# retired<TAB>{uid}<TAB><why>` "
                       "to its data/ file and say why in the review log")
-    for name, end in ending(today):
-        text = (f"{name} covers up to {end}, {(end - today).days} days from {today}: add {end.year + 1} once its "
-                "source publishes it (README, Review)")
-        # GitHub Actions shows a line in this form as a warning on the run.
-        print(f"::warning title=coverage::{text}" if os.environ.get("GITHUB_ACTIONS") == "true" else f"warning: {text}",
-              file=sys.stderr)
     for e in errors:
         print("error:", e, file=sys.stderr)
     sys.exit(1 if errors else 0)

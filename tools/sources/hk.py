@@ -11,6 +11,7 @@ from common import NeedsHuman, ical_date, plain, row, slug
 
 FEEDS = {"en": "https://www.1823.gov.hk/common/ical/en.json", "zh-Hant": "https://www.1823.gov.hk/common/ical/tc.json"}
 SHORT = "the 1823 feeds"  # for commit messages
+DUE = (7, 15)  # gazetted around May
 SOURCES = [("GovHK 1823 general holidays, English (JSON)", FEEDS["en"]),
            ("GovHK 1823 general holidays, Traditional Chinese (JSON)", FEEDS["zh-Hant"])]
 

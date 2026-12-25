@@ -4,15 +4,18 @@ An importer is a module in this directory named after its data file (`hk.py` for
 
   SOURCES   [(label, url)]: what it reads, for the pull request and the review log
   SHORT     the sources in a few words, for commit messages (`the 1823 feeds`)
+  DUE       (month, day) its next year is expected by, or None when the next year is always out; past it, a missing
+            next year is a failure
   READ      optional: [(label, url)] load() appends what it read beyond SOURCES (China's notice of each year)
   load(years, fetch) -> {year: [row]}: the rows of each year in `years` its sources publish; a year they don't
             publish yet is left out. A row is a dict with the data file's columns (`row()` below), its id's year
             the key it's filed under.
 
 It raises NeedsHuman, never guesses, when a source can't be fetched or doesn't read as expected: a new holiday,
-an unknown name, a date that disagrees with the rules or with a cross-check.
+an unknown name, a date that disagrees with the rules or with a cross-check. tools/update.py checks what every
+source has in common: that no year vanished or shrank, and that the next year isn't overdue.
 """
-import datetime as dt, re, time, urllib.error, urllib.request
+import datetime as dt, http.client, re, time, urllib.error, urllib.request
 
 AGENT = "holiday-calendars update (+https://github.com/justin13888/holiday-calendars)"
 
@@ -21,8 +24,12 @@ class NeedsHuman(Exception):
     """A source a person has to read: the message says which, and what didn't hold."""
 
 
+class FetchError(NeedsHuman):
+    """The source couldn't be fetched at all: it may be down, or refuse the machine asking."""
+
+
 def fetch(url, tries=3, missing=False):
-    """The body of url as bytes; three tries, 10 s apart, on a network error or a 5xx; else NeedsHuman. With
+    """The body of url as bytes; three tries, 10 s apart, on a network error or a 5xx; else FetchError. With
     missing, a 404 returns None (a year not published yet)."""
     last = None
     for i in range(tries):
@@ -38,9 +45,9 @@ def fetch(url, tries=3, missing=False):
             last = f"HTTP {e.code}"
             if e.code < 500:
                 break
-        except (urllib.error.URLError, OSError) as e:
-            last = str(getattr(e, "reason", e))
-    raise NeedsHuman(f"couldn't fetch {url} ({last}): read it by hand")
+        except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
+            last = str(getattr(e, "reason", e)) or type(e).__name__
+    raise FetchError(f"couldn't fetch {url} ({last})")
 
 
 def row(id, start, kind, days=1, **names):
