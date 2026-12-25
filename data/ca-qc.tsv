@@ -1,0 +1,52 @@
+# Québec: the statutory holidays the CNESST lists, for workplaces under Quebec law. It replaces the federal calendar
+# there, not adds to it. French only, the official language. Good Friday or Easter Monday is each employer's choice:
+# both are listed and say so. Canada Day on a Sunday is observed on 2 July; no other holiday moves.
+# region	CA-QC
+# calendar	fr	fr-CA	Jours fériés du Québec
+id	start	days	kind	fr
+2026-new-year	2026-01-01	1	holiday	Jour de l'An
+2026-good-friday	2026-04-03	1	holiday	Vendredi saint (ou lundi de Pâques, au choix de l'employeur)
+2026-easter-monday	2026-04-06	1	holiday	Lundi de Pâques (ou Vendredi saint, au choix de l'employeur)
+2026-patriotes	2026-05-18	1	holiday	Journée nationale des patriotes
+2026-fete-nationale	2026-06-24	1	holiday	Fête nationale du Québec
+2026-canada-day	2026-07-01	1	holiday	Fête du Canada
+2026-labour-day	2026-09-07	1	holiday	Fête du Travail
+2026-thanksgiving	2026-10-12	1	holiday	Action de grâces
+2026-christmas	2026-12-25	1	holiday	Jour de Noël
+2027-new-year	2027-01-01	1	holiday	Jour de l'An
+2027-good-friday	2027-03-26	1	holiday	Vendredi saint (ou lundi de Pâques, au choix de l'employeur)
+2027-easter-monday	2027-03-29	1	holiday	Lundi de Pâques (ou Vendredi saint, au choix de l'employeur)
+2027-patriotes	2027-05-24	1	holiday	Journée nationale des patriotes
+2027-fete-nationale	2027-06-24	1	holiday	Fête nationale du Québec
+2027-canada-day	2027-07-01	1	holiday	Fête du Canada
+2027-labour-day	2027-09-06	1	holiday	Fête du Travail
+2027-thanksgiving	2027-10-11	1	holiday	Action de grâces
+2027-christmas	2027-12-25	1	holiday	Jour de Noël
+2028-new-year	2028-01-01	1	holiday	Jour de l'An
+2028-good-friday	2028-04-14	1	holiday	Vendredi saint (ou lundi de Pâques, au choix de l'employeur)
+2028-easter-monday	2028-04-17	1	holiday	Lundi de Pâques (ou Vendredi saint, au choix de l'employeur)
+2028-patriotes	2028-05-22	1	holiday	Journée nationale des patriotes
+2028-fete-nationale	2028-06-24	1	holiday	Fête nationale du Québec
+2028-canada-day	2028-07-01	1	holiday	Fête du Canada
+2028-labour-day	2028-09-04	1	holiday	Fête du Travail
+2028-thanksgiving	2028-10-09	1	holiday	Action de grâces
+2028-christmas	2028-12-25	1	holiday	Jour de Noël
+2029-new-year	2029-01-01	1	holiday	Jour de l'An
+2029-good-friday	2029-03-30	1	holiday	Vendredi saint (ou lundi de Pâques, au choix de l'employeur)
+2029-easter-monday	2029-04-02	1	holiday	Lundi de Pâques (ou Vendredi saint, au choix de l'employeur)
+2029-patriotes	2029-05-21	1	holiday	Journée nationale des patriotes
+2029-fete-nationale	2029-06-24	1	holiday	Fête nationale du Québec
+2029-canada-day	2029-07-01	1	holiday	Fête du Canada
+2029-canada-day-observed	2029-07-02	1	observed	Fête du Canada (jour observé)
+2029-labour-day	2029-09-03	1	holiday	Fête du Travail
+2029-thanksgiving	2029-10-08	1	holiday	Action de grâces
+2029-christmas	2029-12-25	1	holiday	Jour de Noël
+2030-new-year	2030-01-01	1	holiday	Jour de l'An
+2030-good-friday	2030-04-19	1	holiday	Vendredi saint (ou lundi de Pâques, au choix de l'employeur)
+2030-easter-monday	2030-04-22	1	holiday	Lundi de Pâques (ou Vendredi saint, au choix de l'employeur)
+2030-patriotes	2030-05-20	1	holiday	Journée nationale des patriotes
+2030-fete-nationale	2030-06-24	1	holiday	Fête nationale du Québec
+2030-canada-day	2030-07-01	1	holiday	Fête du Canada
+2030-labour-day	2030-09-02	1	holiday	Fête du Travail
+2030-thanksgiving	2030-10-14	1	holiday	Action de grâces
+2030-christmas	2030-12-25	1	holiday	Jour de Noël
