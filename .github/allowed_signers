@@ -1,0 +1,9 @@
+# The owner's keys that may sign a release tag or a commit here (ssh-keygen(1), ALLOWED SIGNERS). The same keys are on
+# the owner's GitHub profile, for a check that doesn't rest on this file:
+# https://api.github.com/users/justin13888/ssh_signing_keys
+# A retired key stays, with valid-before="YYYYMMDD", so what it signed still verifies (MAINTENANCE.md, Keys).
+noreply@justinchung.net,20733699+justin13888@users.noreply.github.com namespaces="git" ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEGgSmW9gqhpMVHfZmifTCNmFi5DbToJYAqVbGAxlEFAEjV5U6nPpZXLTblqYTVXBswuWoimsGjy1zUOsFm3WC8=
+noreply@justinchung.net,20733699+justin13888@users.noreply.github.com namespaces="git" ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBJ1ImlYpPkZtmhUhtL9rU5g2JfZ83BnlG80h9KF1FLtjeO79ktZsthjvfbNqkSM7Z0BEe9WRGNo//FFy+Vh6klk=
+noreply@justinchung.net,20733699+justin13888@users.noreply.github.com namespaces="git" ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBOnrMq5Y+qOGV0vTrKZRJditH/k78/PjceLxMHxIJsm/1cU/LJma/pK8cWx14UWM4sra+VlJ2iKR3nG7vyrbTVM=
+noreply@justinchung.net,20733699+justin13888@users.noreply.github.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMP9h5hBihzNYWIy+Qt3GA5GRxdNk+pfC2DMpCsUpXX8
+noreply@justinchung.net,20733699+justin13888@users.noreply.github.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJObketwrmQai1allAOU77VmOK5AAl4T59I0sFyMkXnQ
